@@ -104,6 +104,8 @@ const parseCertificateRow = (item: SearchResult, index: number): ParsedCertifica
 
       if (
         lowerKey.includes('яка підписала') ||
+        lowerKey.includes('що підписала') ||
+        lowerKey.includes('посадова особа') ||
         lowerKey.includes('посада') ||
         lowerKey.includes('підпис') ||
         lowerKey.includes('проректор')
@@ -119,6 +121,7 @@ const parseCertificateRow = (item: SearchResult, index: number): ParsedCertifica
       } else if (
         lowerKey.includes('найменування структурного') ||
         lowerKey.includes('структурного підрозділу') ||
+        lowerKey.includes('структурний підрозділ') ||
         lowerKey.includes('підрозділ')
       ) {
         if (!department) department = val;
@@ -130,6 +133,7 @@ const parseCertificateRow = (item: SearchResult, index: number): ParsedCertifica
         if (!period) period = val;
       } else if (
         lowerKey.includes('назва програми') ||
+        lowerKey.includes('назва освітньої програми') ||
         lowerKey.includes('назва кафедри') ||
         lowerKey.includes('програма')
       ) {

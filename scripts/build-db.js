@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import XLSX from 'xlsx';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -8,39 +9,117 @@ const __dirname = path.dirname(__filename);
 const programsDir = path.join(__dirname, '../public/programs');
 const outputDbPath = path.join(__dirname, '../public/files-index.json');
 
-function parseFilename(filename) {
-  const nameWithoutExt = filename.replace(/\.[^/.]+$/, "");
-  
-  // Extract year(s)
+function extractMetadataFromWorkbook(filePath) {
+  try {
+    const wb = XLSX.readFile(filePath);
+    for (const sheetName of wb.SheetNames) {
+      const sheet = wb.Sheets[sheetName];
+      if (!sheet) continue;
+      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+      if (!Array.isArray(rows) || rows.length < 2) continue;
+
+      // Find header row
+      let headerIdx = -1;
+      for (let r = 0; r < Math.min(rows.length, 10); r++) {
+        const row = rows[r];
+        if (!Array.isArray(row)) continue;
+        const nonEmpty = row.filter((c) => c !== null && c !== undefined && String(c).trim() !== '');
+        if (nonEmpty.length >= 3) {
+          const joined = nonEmpty.join(' ').toLowerCase();
+          if (
+            joined.includes('прізвище') ||
+            joined.includes('піб') ||
+            joined.includes('строки') ||
+            joined.includes('терміни') ||
+            joined.includes('період') ||
+            joined.includes('назва програми')
+          ) {
+            headerIdx = r;
+            break;
+          }
+        }
+      }
+      if (headerIdx === -1) continue;
+
+      const headers = rows[headerIdx].map((h) => (h !== null && h !== undefined ? String(h).toLowerCase().trim() : ''));
+      const dataRow = rows[headerIdx + 1];
+      if (!Array.isArray(dataRow)) continue;
+
+      let extractedPeriod = '';
+      let extractedProgram = '';
+
+      for (let c = 0; c < headers.length; c++) {
+        const h = headers[c];
+        const val = dataRow[c] !== null && dataRow[c] !== undefined ? String(dataRow[c]).trim() : '';
+        if (!val) continue;
+
+        if (!extractedPeriod && (h.includes('строки навчання') || h.includes('терміни') || h.includes('період'))) {
+          extractedPeriod = val;
+        }
+        if (!extractedProgram && (h.includes('назва програми') || h.includes('назва освітньої програми'))) {
+          extractedProgram = val;
+        }
+      }
+
+      const combinedText = `${extractedPeriod} ${JSON.stringify(rows.slice(0, 4))}`;
+      const yearMatches = combinedText.match(/\b20\d{2}\b/g) || [];
+      const uniqueYears = [...new Set(yearMatches)];
+
+      return {
+        year: uniqueYears.length > 0 ? uniqueYears.join(' - ') : '',
+        date: extractedPeriod || '',
+        program: extractedProgram || '',
+      };
+    }
+  } catch (err) {
+    console.warn(`Не вдалося зчитати метадані з книги ${path.basename(filePath)}:`, err.message);
+  }
+  return { year: '', date: '', program: '' };
+}
+
+function parseFilename(filename, fullPath) {
+  const nameWithoutExt = filename.replace(/\.[^/.]+$/, '');
+
+  // Extract year(s) from filename
   const years = nameWithoutExt.match(/\b20\d{2}\b/g) || [];
   const uniqueYears = [...new Set(years)];
-  const year = uniqueYears.length > 0 ? uniqueYears.join(' - ') : 'Не вказано';
+  let year = uniqueYears.length > 0 ? uniqueYears.join(' - ') : 'Не вказано';
 
-  // Try to extract date-like patterns
   // Pattern 1: dd-mm-yyyy or dd.mm.yyyy
   const dateNumPattern = /\b\d{2}[-.]\d{2}[-.]20\d{2}\b/g;
-  let dates = nameWithoutExt.match(dateNumPattern) || [];
-  
-  // Pattern 2: textual dates (e.g., 15 березня 2024, з лютого по квітень 2024)
-  // We'll extract substrings starting with ' з ' or ' з ' and ending with 'року'
+  const dates = nameWithoutExt.match(dateNumPattern) || [];
+
+  // Pattern 2: textual dates (e.g., з 11 листопада 2024 року по 03 січня 2025 року)
   const textDatePattern = /(?:з\s+)?(\d{1,2}\s+[а-яіїєґ]+\s+20\d{2}\s+року\s*по\s*\d{1,2}\s+[а-яіїєґ]+\s+20\d{2}\s*року)/gi;
   const matchRange = textDatePattern.exec(nameWithoutExt);
-  
+
   let date = 'Не вказано';
   if (matchRange) {
     date = matchRange[1].trim();
   } else if (dates.length > 0) {
     date = dates.join(' - ');
   } else {
-    // try to match any "з ... по ... року" roughly
     const roughDate = nameWithoutExt.match(/з\s+.*?(?:року|рок)/i);
     if (roughDate) {
       date = roughDate[0];
     }
   }
-  
-  // clean up title
+
   let title = nameWithoutExt;
+
+  // Якщо в назві файлу немає року/дати або це транслітерований файл reyestr-*, дістаємо метадані з самої таблиці
+  if (year === 'Не вказано' || date === 'Не вказано' || /^reyestr-/i.test(filename)) {
+    const wbMeta = extractMetadataFromWorkbook(fullPath);
+    if (year === 'Не вказано' && wbMeta.year) {
+      year = wbMeta.year;
+    }
+    if (date === 'Не вказано' && wbMeta.date) {
+      date = wbMeta.date;
+    }
+    if (/^reyestr-/i.test(filename) && wbMeta.program) {
+      title = `${wbMeta.program} (${nameWithoutExt})`;
+    }
+  }
 
   return {
     id: filename,
@@ -48,7 +127,7 @@ function parseFilename(filename) {
     title,
     year,
     date,
-    filePath: `/programs/${filename}`
+    filePath: `/programs/${filename}`,
   };
 }
 
@@ -62,13 +141,16 @@ function buildDatabase() {
   }
 
   const files = fs.readdirSync(programsDir);
-  const excelFiles = files.filter(file => file.endsWith('.xlsx') || file.endsWith('.xls'));
+  const excelFiles = files.filter(
+    (file) => (file.endsWith('.xlsx') || file.endsWith('.xls')) && !file.startsWith('~$')
+  );
 
   console.log(`Знайдено Excel-файлів: ${excelFiles.length}`);
 
   for (const file of excelFiles) {
     try {
-      const fileData = parseFilename(file);
+      const fullPath = path.join(programsDir, file);
+      const fileData = parseFilename(file, fullPath);
       allFiles.push(fileData);
     } catch (error) {
       console.error(`❌ Помилка обробки файлу ${file}:`, error.message);

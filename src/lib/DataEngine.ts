@@ -13,6 +13,32 @@ interface CachedRow {
   searchStr: string;
 }
 
+/**
+ * Заповнює вертикально об'єднані комірки (merges в межах однієї колонки),
+ * щоб кожен рядок слухача отримував спільні значення (назву програми,
+ * підрозділ, обсяг ЄКТС, період, підписанта).
+ */
+function fillVerticalMerges(sheet: XLSX.WorkSheet): void {
+  const merges = sheet['!merges'];
+  if (!Array.isArray(merges) || merges.length === 0) return;
+
+  for (const merge of merges) {
+    // Копіюємо лише суто вертикальні об'єднання в межах однієї колонки
+    if (merge.s.c === merge.e.c && merge.e.r > merge.s.r) {
+      const topCellAddr = XLSX.utils.encode_cell({ r: merge.s.r, c: merge.s.c });
+      const topCell = sheet[topCellAddr];
+      if (!topCell || topCell.v === undefined || topCell.v === null) continue;
+
+      for (let r = merge.s.r + 1; r <= merge.e.r; r++) {
+        const targetAddr = XLSX.utils.encode_cell({ r, c: merge.s.c });
+        if (!sheet[targetAddr] || sheet[targetAddr].v === undefined || sheet[targetAddr].v === '') {
+          sheet[targetAddr] = { ...topCell };
+        }
+      }
+    }
+  }
+}
+
 class DataEngine {
   private files: FileEntry[] = [];
   private fileCache: Map<string, CachedRow[]> = new Map();
@@ -40,78 +66,132 @@ class DataEngine {
         chunk.map(async (file) => {
           try {
             if (!this.fileCache.has(file.id)) {
-              const res = await fetch(file.filePath);
+              const res = await fetch(encodeURI(file.filePath));
               if (res.ok) {
                 const buf = await res.arrayBuffer();
                 const wb = XLSX.read(buf, { type: 'array' });
-                const sheet = wb.Sheets[wb.SheetNames[0]];
+                const cachedRows: CachedRow[] = [];
 
-                // Динамічний пошук справжнього рядка заголовків таблиці (має містити щонайменше 3 непорожні колонки)
-                const rawRows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1 });
-                let headerIndex = -1;
-                for (let r = 0; r < Math.min(rawRows.length, 10); r++) {
-                  const row = rawRows[r];
-                  if (!Array.isArray(row)) continue;
-                  const nonEmptyCells = row.filter(
-                    (cell) => cell !== null && cell !== undefined && String(cell).trim() !== ''
-                  );
-                  if (nonEmptyCells.length < 3) continue;
+                // Проходимо по всіх аркушах книги Excel
+                for (const sheetName of wb.SheetNames) {
+                  const sheet = wb.Sheets[sheetName];
+                  if (!sheet) continue;
 
-                  const str = nonEmptyCells.join(' ').toLowerCase();
-                  if (
-                    str.includes('прізвище') ||
-                    str.includes('піб') ||
-                    str.includes('найменування структурного') ||
-                    str.includes('назва програми') ||
-                    str.includes('№ з/п')
-                  ) {
-                    headerIndex = r;
-                    break;
-                  }
-                }
+                  fillVerticalMerges(sheet);
 
-                if (headerIndex === -1) {
-                  for (let r = 0; r < Math.min(rawRows.length, 10); r++) {
+                  // Зчитуємо матрицю рядків один раз (defval: '' зберігає точні індекси колонок незалежно від !ref)
+                  const rawRows = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
+                    header: 1,
+                    defval: '',
+                  });
+                  if (rawRows.length === 0) continue;
+
+                  let headerIndex = -1;
+                  for (let r = 0; r < Math.min(rawRows.length, 15); r++) {
                     const row = rawRows[r];
+                    if (!Array.isArray(row)) continue;
+                    const nonEmptyCells = row.filter(
+                      (cell) => cell !== null && cell !== undefined && String(cell).trim() !== ''
+                    );
+                    if (nonEmptyCells.length < 3) continue;
+
+                    const str = nonEmptyCells.join(' ').toLowerCase();
                     if (
-                      Array.isArray(row) &&
-                      row.filter((cell) => cell !== null && cell !== undefined && String(cell).trim() !== '').length >= 3
+                      str.includes('прізвище') ||
+                      str.includes('піб') ||
+                      str.includes('найменування структурного') ||
+                      str.includes('структурний підрозділ') ||
+                      str.includes('назва програми') ||
+                      str.includes('назва освітньої програми') ||
+                      str.includes('№ з/п') ||
+                      str.includes('реєстраційний номер')
                     ) {
                       headerIndex = r;
                       break;
                     }
                   }
-                }
-                if (headerIndex === -1) headerIndex = 1;
 
-                const rawJson = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { range: headerIndex });
-
-                // Попередньо індексуємо та фільтруємо рядки один раз під час завантаження
-                const cachedRows: CachedRow[] = [];
-                for (const row of rawJson) {
-                  const values = Object.values(row)
-                    .map((v) => (v !== null && v !== undefined ? String(v).trim() : ''))
-                    .filter(Boolean);
-                  if (values.length === 0) continue;
-
-                  const searchStr = values.join(' ').toLowerCase();
-                  if (
-                    searchStr.includes('таблиця обліку') &&
-                    (searchStr.includes('сертифікат') ||
-                      searchStr.includes('документ') ||
-                      searchStr.includes('свідоцтв'))
-                  ) {
-                    continue;
+                  if (headerIndex === -1) {
+                    for (let r = 0; r < Math.min(rawRows.length, 15); r++) {
+                      const row = rawRows[r];
+                      if (
+                        Array.isArray(row) &&
+                        row.filter((cell) => cell !== null && cell !== undefined && String(cell).trim() !== '').length >= 3
+                      ) {
+                        headerIndex = r;
+                        break;
+                      }
+                    }
                   }
-                  if (searchStr.includes('прізвище, ім') && searchStr.includes('структурного')) {
-                    continue;
-                  }
+                  if (headerIndex === -1) continue;
 
-                  cachedRows.push({
-                    raw: row,
-                    values,
-                    searchStr,
+                  const headerRow = rawRows[headerIndex];
+                  if (!Array.isArray(headerRow)) continue;
+
+                  const headers = headerRow.map((h, idx) => {
+                    const s = h !== null && h !== undefined ? String(h).trim() : '';
+                    return s || `__EMPTY_${idx}`;
                   });
+
+                  // Визначаємо індекс колонки з ПІБ, щоб відсіяти порожні рядки-шаблони в кінці таблиць
+                  const nameColIdx = headers.findIndex((h) => {
+                    const lh = h.toLowerCase();
+                    return (
+                      !lh.includes('посада') &&
+                      !lh.includes('підпис') &&
+                      !lh.includes('проректор') &&
+                      (lh.includes('прізвище') || lh.includes('піб') || lh.includes('слухач') || lh.includes('здобувач'))
+                    );
+                  });
+
+                  // Формуємо об'єкти рядків безпосередньо з матриці rawRows (без зсуву відносно !ref A2:K19)
+                  for (let r = headerIndex + 1; r < rawRows.length; r++) {
+                    const rowArr = rawRows[r];
+                    if (!Array.isArray(rowArr)) continue;
+
+                    if (nameColIdx !== -1) {
+                      const personName =
+                        rowArr[nameColIdx] !== null && rowArr[nameColIdx] !== undefined
+                          ? String(rowArr[nameColIdx]).trim()
+                          : '';
+                      if (!personName) continue;
+                    }
+
+                    const rowObj: Record<string, unknown> = {};
+                    const values: string[] = [];
+
+                    for (let c = 0; c < headers.length; c++) {
+                      const rawCell = rowArr[c];
+                      const val =
+                        rawCell !== null && rawCell !== undefined ? String(rawCell).trim() : '';
+                      if (val) {
+                        rowObj[headers[c]] = val;
+                        values.push(val);
+                      }
+                    }
+
+                    if (values.length === 0) continue;
+                    if (values.length === 1 && /^\d+\.?$/.test(values[0])) continue;
+
+                    const searchStr = values.join(' ').toLowerCase();
+                    if (
+                      searchStr.includes('таблиця обліку') &&
+                      (searchStr.includes('сертифікат') ||
+                        searchStr.includes('документ') ||
+                        searchStr.includes('свідоцтв'))
+                    ) {
+                      continue;
+                    }
+                    if (searchStr.includes('прізвище, ім') && searchStr.includes('структурного')) {
+                      continue;
+                    }
+
+                    cachedRows.push({
+                      raw: rowObj,
+                      values,
+                      searchStr,
+                    });
+                  }
                 }
 
                 this.fileCache.set(file.id, cachedRows);
