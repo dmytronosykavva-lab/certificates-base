@@ -43,7 +43,7 @@ interface ParsedCertificate {
 
 const cleanValue = (val: unknown): string => {
   if (val === null || val === undefined) return '';
-  const str = String(val).trim();
+  const str = String(val).replace(/\s+/g, ' ').trim();
   if (!str || str === '-' || str === '—') return '';
   return str;
 };

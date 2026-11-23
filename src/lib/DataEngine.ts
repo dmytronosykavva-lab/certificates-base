@@ -163,7 +163,9 @@ class DataEngine {
                     for (let c = 0; c < headers.length; c++) {
                       const rawCell = rowArr[c];
                       const val =
-                        rawCell !== null && rawCell !== undefined ? String(rawCell).trim() : '';
+                        rawCell !== null && rawCell !== undefined
+                          ? String(rawCell).replace(/\s+/g, ' ').trim()
+                          : '';
                       if (val) {
                         rowObj[headers[c]] = val;
                         values.push(val);

@@ -42,31 +42,57 @@ function extractMetadataFromWorkbook(filePath) {
       if (headerIdx === -1) continue;
 
       const headers = rows[headerIdx].map((h) => (h !== null && h !== undefined ? String(h).toLowerCase().trim() : ''));
-      const dataRow = rows[headerIdx + 1];
-      if (!Array.isArray(dataRow)) continue;
+      const dataRows = rows.slice(headerIdx + 1).filter((r) => Array.isArray(r) && r.some((c) => c !== null && c !== undefined && String(c).trim() !== ''));
+      if (dataRows.length === 0) continue;
 
-      let extractedPeriod = '';
-      let extractedProgram = '';
+      const periods = new Set();
+      const programs = new Set();
+      const departments = new Set();
 
-      for (let c = 0; c < headers.length; c++) {
-        const h = headers[c];
-        const val = dataRow[c] !== null && dataRow[c] !== undefined ? String(dataRow[c]).trim() : '';
-        if (!val) continue;
+      for (const dataRow of dataRows) {
+        for (let c = 0; c < headers.length; c++) {
+          const h = headers[c];
+          const val = dataRow[c] !== null && dataRow[c] !== undefined ? String(dataRow[c]).replace(/\s+/g, ' ').trim() : '';
+          if (!val) continue;
 
-        if (!extractedPeriod && (h.includes('строки навчання') || h.includes('терміни') || h.includes('період'))) {
-          extractedPeriod = val;
-        }
-        if (!extractedProgram && (h.includes('назва програми') || h.includes('назва освітньої програми'))) {
-          extractedProgram = val;
+          if (h.includes('строки навчання') || h.includes('терміни') || h.includes('період')) {
+            periods.add(val);
+          }
+          if (h.includes('назва програми') || h.includes('назва освітньої програми')) {
+            programs.add(val);
+          }
+          if (h.includes('структурний підрозділ') || h.includes('найменування структурного')) {
+            departments.add(val);
+          }
         }
       }
 
-      const combinedText = `${extractedPeriod} ${JSON.stringify(rows.slice(0, 4))}`;
+      const periodList = [...periods];
+      const programList = [...programs];
+      const departmentList = [...departments];
+
+      const combinedText = `${periodList.join(' ')} ${JSON.stringify(rows.slice(0, 6))}`;
       const yearMatches = combinedText.match(/\b20\d{2}\b/g) || [];
       const uniqueYears = [...new Set(yearMatches)];
+      const yearLabel = uniqueYears.length > 0 ? uniqueYears.join(' - ') : '';
+
+      const extractedPeriod =
+        periodList.length === 1
+          ? periodList[0]
+          : periodList.length > 1
+            ? yearLabel
+              ? `Різні дати (${yearLabel})`
+              : 'Різні дати'
+            : '';
+      const extractedProgram =
+        programList.length === 1
+          ? programList[0]
+          : departmentList.length === 1
+            ? departmentList[0]
+            : programList[0] || '';
 
       return {
-        year: uniqueYears.length > 0 ? uniqueYears.join(' - ') : '',
+        year: yearLabel,
         date: extractedPeriod || '',
         program: extractedProgram || '',
       };
