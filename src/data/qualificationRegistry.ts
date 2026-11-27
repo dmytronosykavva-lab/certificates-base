@@ -1,189 +1,13 @@
 import type { CertificateRecord } from '../types';
 
 /**
- * Офіційна кваліфікаційна сертифікатна база (163 записи):
- * - 9 записів: ННІ філософії, культурології, політології (2026)
- * - 154 записи: Факультет радіофізики, біомедичної електроніки і комп'ютерних систем (РБЕКС, 2026)
- *
- * Дані нормалізовано: очищено \u00A0 та зайві пробіли, вирівняно регістр ПІБ,
- * відокремлено номери документів від дат видачі, витягнуто програми зі змісту приміток,
- * а запис №95 РБЕКС ("Подяка") типізовано як documentType: "acknowledgement".
+ * Офіційний реєстр виданих документів Факультету РБЕКС (154 записи, 2026):
+ * Факультет Радіофізики, біомедичної електроніки і комп'ютерних систем,
+ * програма «Підготовка учнів до Радіоолімпіади-2026» (включно із записом №95 «Подяка»).
  */
 export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   {
-    "id": "qual-phil-001",
-    "registryCategory": "qualification",
-    "documentType": "internship",
-    "registrationNumber": "IIS-IEPD/02001/2026",
-    "rawRegistrationNumber": "№ IIS-IEPD/02001/2026 від 02.01-27/02/26",
-    "issueDate": "27.02.2026",
-    "period": "02.01.2026–27.02.2026",
-    "year": "2026",
-    "fullName": "Компанієць Лілія Вікторівна",
-    "programTitle": "Міжнародне стажування «Teaching and research at a modern university: challenges, solutions and prospects» (Institute of Educational and Professional Development in Budapest)",
-    "department": "ННІ філософії, культурології, політології. Кафедра Теорії культури і філософії науки",
-    "facultyGroup": "ННІ філософії, культурології, політології",
-    "hours": 270,
-    "ects": 9,
-    "volumeDisplay": "270 год. / 9 кред. ЄКТС",
-    "signedBy": "Institute of Educational and Professional Development in Budapest",
-    "notes": "Міжнародне стажування: Institute of Educational and Professional Development in Budapest. «Teaching and research at a modern university: challenges, solutions and prospects». Total 270 hours / 9 ECTS. № IIS-IEPD/02001/2026. 02.01-27/02/26"
-  },
-  {
-    "id": "qual-phil-002",
-    "registryCategory": "qualification",
-    "documentType": "certificate",
-    "registrationNumber": "ADV-020376-OLA",
-    "rawRegistrationNumber": "№ ADV-020376-OLA від 12.04.2026",
-    "issueDate": "12.04.2026",
-    "period": "12.04.2026",
-    "year": "2026",
-    "fullName": "Петренко Дмитрій Володимирович",
-    "programTitle": "Штучний інтелект в освіті: можливості, межі та практичні інструменти для викладача",
-    "department": "ННІ філософії, культурології, політології. Кафедра Теорії культури і філософії науки",
-    "facultyGroup": "ННІ філософії, культурології, політології",
-    "hours": 180,
-    "ects": 6,
-    "volumeDisplay": "180 год. / 6 кред. ЄКТС",
-    "signedBy": "Національний університет «Одеська юридична академія»",
-    "notes": "Національний університет «Одеська юридична академія». Штучний інтелект в освіті: можливості, межі та практичні інструменти для викладача – 180 год. (6 кред. ЄКТС) Свідоцтво № ADV-020376-OLA від 12.04.2026"
-  },
-  {
-    "id": "qual-phil-003",
-    "registryCategory": "qualification",
-    "documentType": "internship",
-    "registrationNumber": "222/2026",
-    "rawRegistrationNumber": "№222/2026, від 08.04.2026",
-    "issueDate": "08.04.2026",
-    "period": "07.03.2026–07.04.2026",
-    "year": "2026",
-    "fullName": "Тагліна Юлія Сергіївна",
-    "programTitle": "Міжнародний науково-освітній проєкт «Development of Online Courses for Teaching in Higher Education Institutions»",
-    "department": "ННІ філософії, культурології, політології. Кафедра Теорії культури і філософії науки",
-    "facultyGroup": "ННІ філософії, культурології, політології",
-    "hours": 180,
-    "ects": 6,
-    "volumeDisplay": "180 год. / 6 кред. ЄКТС",
-    "signedBy": "International Economic Institute s.r.o. (Mezinárodní Ekonomický Institut, Прага, Чеська Республіка)",
-    "notes": "Міжнародний науково-освітній проєкт «Development of Online Courses for Teaching in Higher Education Institutions», International Economic Institute s.r.o. (Mezinárodní Ekonomický Institut), (Прага, Чеська Республіка), обсяг – 6 ECTS / 180 годин, період участі: 07.03.2026–07.04.2026, сертифікат №222/2026, дата видачі 08.04.2026"
-  },
-  {
-    "id": "qual-phil-004",
-    "registryCategory": "qualification",
-    "documentType": "certificate",
-    "registrationNumber": "12СС 02070890/072428-26",
-    "rawRegistrationNumber": "12СС 02070890/072428-26",
-    "issueDate": "2026",
-    "period": "2026",
-    "year": "2026",
-    "fullName": "Корабльова Надія Степанівна",
-    "programTitle": "Використання цифрових технологій в освітньому процесі",
-    "department": "ННІ філософії, культурології, політології. Кафедра Теоретичної і практичної філософії імені професора Й.Б. Шада",
-    "facultyGroup": "ННІ філософії, культурології, політології",
-    "hours": 180,
-    "ects": 6,
-    "volumeDisplay": "180 год. / 6 кред. ЄКТС",
-    "signedBy": "Київський національний університет технологій і дизайну, Факультет економіки та управління",
-    "notes": "Київський національний університет технологій і дизайну. Факультет економіки та управління. За програмою «Використання цифрових технологій в освітньому процесі». Свідоцтво про підвищення кваліфікації 12СС 02070890/072428-26. 180 годин"
-  },
-  {
-    "id": "qual-phil-005",
-    "registryCategory": "qualification",
-    "documentType": "certificate",
-    "registrationNumber": "СП 011-К/2026",
-    "rawRegistrationNumber": "СП 011-К/2026 від 03.04.2026",
-    "issueDate": "03.04.2026",
-    "period": "09.02.2026–03.04.2026",
-    "year": "2026",
-    "fullName": "Полтавцева Ольга Миколаївна",
-    "programTitle": "Конструювання дистанційних курсів на базі LMS Moodle",
-    "department": "ННІ філософії, культурології, політології. Кафедра Теоретичної і практичної філософії імені професора Й.Б. Шада",
-    "facultyGroup": "ННІ філософії, культурології, політології",
-    "hours": 180,
-    "ects": 6,
-    "volumeDisplay": "180 год. / 6 кред. ЄКТС",
-    "signedBy": "Центр підтримки цифрового навчання навчального відділу ХНУ імені В.Н. Каразіна",
-    "notes": "“Конструювання дистанційних курсів на базі LMS Moodle” - 180 годин. Центр підтримки цифрового навчання навчального відділу Харківського національного університету імені В.Н. Каразіна з 09 лютого 2026р. по 03 квітня 2026р. Сертифікат про підвищення кваліфікації: СП 011-К/2026 від 03.04.2026"
-  },
-  {
-    "id": "qual-phil-006",
-    "registryCategory": "qualification",
-    "documentType": "internship",
-    "registrationNumber": "ADV-040507-CUSU",
-    "rawRegistrationNumber": "№ ADV-040507-CUSU від 14.06.2026",
-    "issueDate": "14.06.2026",
-    "period": "04.05.2026–14.06.2026",
-    "year": "2026",
-    "fullName": "Домановська Марина Євгенівна",
-    "programTitle": "Стажування за програмою «Професійна компетентність викладача в контексті сучасних освітніх викликів»",
-    "department": "ННІ філософії, культурології, політології. Кафедра українознавства",
-    "facultyGroup": "ННІ філософії, культурології, політології",
-    "hours": 180,
-    "ects": 6,
-    "volumeDisplay": "180 год. / 6 кред. ЄКТС",
-    "signedBy": "Організатор стажування (сертифікат № ADV-040507-CUSU)",
-    "notes": "Стажування за програмою «Професійна компетентність викладача в контексті сучасних освітніх викликів», (04.05.2026 – 14.06.2026, 180 годин, 6 кредити ЄКТС, сертифікат № ADV-040507-CUSU)"
-  },
-  {
-    "id": "qual-phil-007",
-    "registryCategory": "qualification",
-    "documentType": "internship",
-    "registrationNumber": "СВ-02071205-000042-26",
-    "rawRegistrationNumber": "№ СВ-02071205-000042-26",
-    "issueDate": "26.06.2026",
-    "period": "10.06.2026–26.06.2026",
-    "year": "2026",
-    "fullName": "Подольська Тетяна Василівна",
-    "programTitle": "Стажування за програмою «Resilient Teaching» на тему: «Supporting Adaptive and Flexible Education for War-Affected Students in Ukraine»",
-    "department": "ННІ філософії, культурології, політології. Кафедра Теоретичної і практичної філософії імені професора Й.Б. Шада",
-    "facultyGroup": "ННІ філософії, культурології, політології",
-    "hours": 90,
-    "ects": 3,
-    "volumeDisplay": "90 год. / 3 кред. ЄКТС",
-    "signedBy": "ННІ «Академія вчительства» ХНУ імені В.Н. Каразіна",
-    "notes": "Стажування за програмою «Resilient Teaching» на тему: «Supporting Adaptive and Flexible Education for War-Affected Students in Ukraine», (10.06.2026 – 26.06.2026, 90 годин, 3 кредити ЄКТС, сертифікат № СВ-02071205-000042-26)"
-  },
-  {
-    "id": "qual-phil-008",
-    "registryCategory": "qualification",
-    "documentType": "certificate",
-    "registrationNumber": "СВ-02071205-000013-26",
-    "rawRegistrationNumber": "СВ-02071205-000013-26 від 30.06.2026",
-    "issueDate": "30.06.2026",
-    "period": "10.06.2026–26.06.2026",
-    "year": "2026",
-    "fullName": "Газнюк Лідія Михайлівна",
-    "programTitle": "Програма підвищення кваліфікації «Стійке викладання»",
-    "department": "ННІ філософії, культурології, політології. Кафедра Теоретичної і практичної філософії імені професора Й.Б. Шада",
-    "facultyGroup": "ННІ філософії, культурології, політології",
-    "hours": 90,
-    "ects": 3,
-    "volumeDisplay": "90 год. / 3 кред. ЄКТС",
-    "signedBy": "ННІ «Академія вчительства» ХНУ імені В.Н. Каразіна",
-    "notes": "Програма підвищення кваліфікації \"Стійке викладання\" (90 годин) в ННІ \"Академія вчительства\" Харківський національний університет імені В.Н. Каразіна, з 10.06.2026 по 26.06.2026, сертифікат СВ-02071205-000013-26 від 30.06.2026 р."
-  },
-  {
-    "id": "qual-phil-009",
-    "registryCategory": "qualification",
-    "documentType": "certificate",
-    "registrationNumber": "070/2026",
-    "rawRegistrationNumber": "№ 070/2026 від 22.04.2026",
-    "issueDate": "22.04.2026",
-    "period": "18.02.2026–22.04.2026",
-    "year": "2026",
-    "fullName": "Курушина Марина",
-    "programTitle": "Мікрокваліфікаційний курс «Емоційний інтелект в епоху цифровізації» («Emotional Intelligence in the Age of Digitalization»)",
-    "department": "ННІ філософії, культурології, політології. Кафедра українознавства",
-    "facultyGroup": "ННІ філософії, культурології, політології",
-    "hours": 90,
-    "ects": 3,
-    "volumeDisplay": "90 год. / 3 кред. ЄКТС",
-    "signedBy": "ННІ «Каразінський банківський інститут» ХНУ імені В.Н. Каразіна",
-    "notes": "Сертифікат про завершення навчання (мікрокваліфікаційний курс) «Емоційний інтелект в епоху цифровізації» («Emotional Intelligence in the Age of Digitalization»). Навчально-науковий інститут «Каразінський банківський інститут» Харківського національного університету імені В. Н. Каразіна (18.02.2026 – 22.04.2026), № 070/2026 від 22.04.2026, 90 год / 3 кредити ЄКТС."
-  },
-  {
     "id": "qual-rbeks-001",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№1",
     "rawRegistrationNumber": "№1 від 28 лютого 2026 року",
@@ -203,7 +27,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-002",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№2",
     "rawRegistrationNumber": "№2 від 28 лютого 2026 року",
@@ -223,7 +46,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-003",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№3",
     "rawRegistrationNumber": "№3 від 28 лютого 2026 року",
@@ -243,7 +65,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-004",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№4",
     "rawRegistrationNumber": "№4 від 28 лютого 2026 року",
@@ -263,7 +84,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-005",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№5",
     "rawRegistrationNumber": "№5 від 28 лютого 2026 року",
@@ -283,7 +103,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-006",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№6",
     "rawRegistrationNumber": "№6 від 28 лютого 2026 року",
@@ -303,7 +122,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-007",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№7",
     "rawRegistrationNumber": "№7 від 28 лютого 2026 року",
@@ -323,7 +141,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-008",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№8",
     "rawRegistrationNumber": "№8 від 28 лютого 2026 року",
@@ -343,7 +160,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-009",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№9",
     "rawRegistrationNumber": "№9 від 28 лютого 2026 року",
@@ -363,7 +179,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-010",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№10",
     "rawRegistrationNumber": "№10 від 28 лютого 2026 року",
@@ -383,7 +198,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-011",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№11",
     "rawRegistrationNumber": "№11 від 28 лютого 2026 року",
@@ -403,7 +217,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-012",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№12",
     "rawRegistrationNumber": "№12 від 28 лютого 2026 року",
@@ -423,7 +236,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-013",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№13",
     "rawRegistrationNumber": "№13 від 28 лютого 2026 року",
@@ -443,7 +255,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-014",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№14",
     "rawRegistrationNumber": "№14 від 28 лютого 2026 року",
@@ -463,7 +274,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-015",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№15",
     "rawRegistrationNumber": "№15 від 28 лютого 2026 року",
@@ -483,7 +293,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-016",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№16",
     "rawRegistrationNumber": "№16 від 28 лютого 2026 року",
@@ -503,7 +312,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-017",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№17",
     "rawRegistrationNumber": "№17 від 28 лютого 2026 року",
@@ -523,7 +331,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-018",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№18",
     "rawRegistrationNumber": "№18 від 28 лютого 2026 року",
@@ -543,7 +350,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-019",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№19",
     "rawRegistrationNumber": "№19 від 28 лютого 2026 року",
@@ -563,7 +369,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-020",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№20",
     "rawRegistrationNumber": "№20 від 28 лютого 2026 року",
@@ -583,7 +388,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-021",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№21",
     "rawRegistrationNumber": "№21 від 28 лютого 2026 року",
@@ -603,7 +407,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-022",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№22",
     "rawRegistrationNumber": "№22 від 28 лютого 2026 року",
@@ -623,7 +426,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-023",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№23",
     "rawRegistrationNumber": "№23 від 28 лютого 2026 року",
@@ -643,7 +445,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-024",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№24",
     "rawRegistrationNumber": "№24 від 28 лютого 2026 року",
@@ -663,7 +464,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-025",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№25",
     "rawRegistrationNumber": "№25 від 28 лютого 2026 року",
@@ -683,7 +483,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-026",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№26",
     "rawRegistrationNumber": "№26 від 28 лютого 2026 року",
@@ -703,7 +502,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-027",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№27",
     "rawRegistrationNumber": "№27 від 28 лютого 2026 року",
@@ -723,7 +521,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-028",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№28",
     "rawRegistrationNumber": "№28 від 28 лютого 2026 року",
@@ -743,7 +540,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-029",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№29",
     "rawRegistrationNumber": "№29 від 28 лютого 2026 року",
@@ -763,7 +559,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-030",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№30",
     "rawRegistrationNumber": "№30 від 28 лютого 2026 року",
@@ -783,7 +578,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-031",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№31",
     "rawRegistrationNumber": "№31 від 28 лютого 2026 року",
@@ -803,7 +597,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-032",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№32",
     "rawRegistrationNumber": "№32 від 28 лютого 2026 року",
@@ -823,7 +616,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-033",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№33",
     "rawRegistrationNumber": "№33 від 28 лютого 2026 року",
@@ -843,7 +635,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-034",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№34",
     "rawRegistrationNumber": "№34 від 28 лютого 2026 року",
@@ -863,7 +654,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-035",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№35",
     "rawRegistrationNumber": "№35 від 28 лютого 2026 року",
@@ -883,7 +673,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-036",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№36",
     "rawRegistrationNumber": "№36 від 28 лютого 2026 року",
@@ -903,7 +692,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-037",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№37",
     "rawRegistrationNumber": "№37 від 28 лютого 2026 року",
@@ -923,7 +711,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-038",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№38",
     "rawRegistrationNumber": "№38 від 28 лютого 2026 року",
@@ -943,7 +730,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-039",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№39",
     "rawRegistrationNumber": "№39 від 28 лютого 2026 року",
@@ -963,7 +749,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-040",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№40",
     "rawRegistrationNumber": "№40 від 28 лютого 2026 року",
@@ -983,7 +768,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-041",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№41",
     "rawRegistrationNumber": "№41 від 28 лютого 2026 року",
@@ -1003,7 +787,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-042",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№42",
     "rawRegistrationNumber": "№42 від 28 лютого 2026 року",
@@ -1023,7 +806,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-043",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№43",
     "rawRegistrationNumber": "№43 від 28 лютого 2026 року",
@@ -1043,7 +825,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-044",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№44",
     "rawRegistrationNumber": "№44 від 28 лютого 2026 року",
@@ -1063,7 +844,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-045",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№45",
     "rawRegistrationNumber": "№45 від 28 лютого 2026 року",
@@ -1083,7 +863,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-046",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№46",
     "rawRegistrationNumber": "№46 від 28 лютого 2026 року",
@@ -1103,7 +882,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-047",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№47",
     "rawRegistrationNumber": "№47 від 28 лютого 2026 року",
@@ -1123,7 +901,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-048",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№48",
     "rawRegistrationNumber": "№48 від 28 лютого 2026 року",
@@ -1143,7 +920,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-049",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№49",
     "rawRegistrationNumber": "№49 від 28 лютого 2026 року",
@@ -1163,7 +939,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-050",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№50",
     "rawRegistrationNumber": "№50 від 28 лютого 2026 року",
@@ -1183,7 +958,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-051",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№51",
     "rawRegistrationNumber": "№51 від 28 лютого 2026 року",
@@ -1203,7 +977,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-052",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№52",
     "rawRegistrationNumber": "№52 від 28 лютого 2026 року",
@@ -1223,7 +996,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-053",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№53",
     "rawRegistrationNumber": "№53 від 28 лютого 2026 року",
@@ -1243,7 +1015,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-054",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№54",
     "rawRegistrationNumber": "№54 від 28 лютого 2026 року",
@@ -1263,7 +1034,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-055",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№55",
     "rawRegistrationNumber": "№55 від 28 лютого 2026 року",
@@ -1283,7 +1053,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-056",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№56",
     "rawRegistrationNumber": "№56 від 28 лютого 2026 року",
@@ -1303,7 +1072,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-057",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№57",
     "rawRegistrationNumber": "№57 від 28 лютого 2026 року",
@@ -1323,7 +1091,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-058",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№58",
     "rawRegistrationNumber": "№58 від 28 лютого 2026 року",
@@ -1343,7 +1110,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-059",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№59",
     "rawRegistrationNumber": "№59 від 28 лютого 2026 року",
@@ -1363,7 +1129,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-060",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№60",
     "rawRegistrationNumber": "№60 від 28 лютого 2026 року",
@@ -1383,7 +1148,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-061",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№61",
     "rawRegistrationNumber": "№61 від 28 лютого 2026 року",
@@ -1403,7 +1167,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-062",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№62",
     "rawRegistrationNumber": "№62 від 28 лютого 2026 року",
@@ -1423,7 +1186,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-063",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№63",
     "rawRegistrationNumber": "№63 від 28 лютого 2026 року",
@@ -1443,7 +1205,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-064",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№64",
     "rawRegistrationNumber": "№64 від 28 лютого 2026 року",
@@ -1463,7 +1224,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-065",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№65",
     "rawRegistrationNumber": "№65 від 28 лютого 2026 року",
@@ -1483,7 +1243,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-066",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№66",
     "rawRegistrationNumber": "№66 від 28 лютого 2026 року",
@@ -1503,7 +1262,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-067",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№67",
     "rawRegistrationNumber": "№67 від 28 лютого 2026 року",
@@ -1523,7 +1281,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-068",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№68",
     "rawRegistrationNumber": "№68 від 28 лютого 2026 року",
@@ -1543,7 +1300,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-069",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№69",
     "rawRegistrationNumber": "№69 від 28 лютого 2026 року",
@@ -1563,7 +1319,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-070",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№70",
     "rawRegistrationNumber": "№70 від 28 лютого 2026 року",
@@ -1583,7 +1338,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-071",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№71",
     "rawRegistrationNumber": "№71 від 28 лютого 2026 року",
@@ -1603,7 +1357,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-072",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№72",
     "rawRegistrationNumber": "№72 від 28 лютого 2026 року",
@@ -1623,7 +1376,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-073",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№73",
     "rawRegistrationNumber": "№73 від 28 лютого 2026 року",
@@ -1643,7 +1395,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-074",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№74",
     "rawRegistrationNumber": "№74 від 28 лютого 2026 року",
@@ -1663,7 +1414,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-075",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№75",
     "rawRegistrationNumber": "№75 від 28 лютого 2026 року",
@@ -1683,7 +1433,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-076",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№76",
     "rawRegistrationNumber": "№76 від 28 лютого 2026 року",
@@ -1703,7 +1452,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-077",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№77",
     "rawRegistrationNumber": "№77 від 28 лютого 2026 року",
@@ -1723,7 +1471,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-078",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№78",
     "rawRegistrationNumber": "№78 від 28 лютого 2026 року",
@@ -1743,7 +1490,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-079",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№79",
     "rawRegistrationNumber": "№79 від 28 лютого 2026 року",
@@ -1763,7 +1509,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-080",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№80",
     "rawRegistrationNumber": "№80 від 28 лютого 2026 року",
@@ -1783,7 +1528,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-081",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№81",
     "rawRegistrationNumber": "№81 від 28 лютого 2026 року",
@@ -1803,7 +1547,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-082",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№82",
     "rawRegistrationNumber": "№82 від 28 лютого 2026 року",
@@ -1823,7 +1566,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-083",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№83",
     "rawRegistrationNumber": "№83 від 28 лютого 2026 року",
@@ -1843,7 +1585,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-084",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№84",
     "rawRegistrationNumber": "№84 від 28 лютого 2026 року",
@@ -1863,7 +1604,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-085",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№85",
     "rawRegistrationNumber": "№85 від 28 лютого 2026 року",
@@ -1883,7 +1623,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-086",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№86",
     "rawRegistrationNumber": "№86 від 28 лютого 2026 року",
@@ -1903,7 +1642,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-087",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№87",
     "rawRegistrationNumber": "№87 від 28 лютого 2026 року",
@@ -1923,7 +1661,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-088",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№88",
     "rawRegistrationNumber": "№88 від 28 лютого 2026 року",
@@ -1943,7 +1680,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-089",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№89",
     "rawRegistrationNumber": "№89 від 28 лютого 2026 року",
@@ -1963,7 +1699,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-090",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№90",
     "rawRegistrationNumber": "№90 від 28 лютого 2026 року",
@@ -1983,7 +1718,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-091",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№91",
     "rawRegistrationNumber": "№91 від 28 лютого 2026 року",
@@ -2003,7 +1737,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-092",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№92",
     "rawRegistrationNumber": "№92 від 28 лютого 2026 року",
@@ -2023,7 +1756,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-093",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№93",
     "rawRegistrationNumber": "№93 від 28 лютого 2026 року",
@@ -2043,7 +1775,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-094",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№94",
     "rawRegistrationNumber": "№94 від 28 лютого 2026 року",
@@ -2063,7 +1794,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-095",
-    "registryCategory": "qualification",
     "documentType": "acknowledgement",
     "registrationNumber": "Подяка",
     "rawRegistrationNumber": "Подяка",
@@ -2083,7 +1813,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-096",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№151",
     "rawRegistrationNumber": "№151 від 28 лютого 2026 року",
@@ -2103,7 +1832,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-097",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№96",
     "rawRegistrationNumber": "№96 від 28 лютого 2026 року",
@@ -2123,7 +1851,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-098",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№97",
     "rawRegistrationNumber": "№97 від 28 лютого 2026 року",
@@ -2143,7 +1870,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-099",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№98",
     "rawRegistrationNumber": "№98 від 28 лютого 2026 року",
@@ -2163,7 +1889,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-100",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№99",
     "rawRegistrationNumber": "№99 від 28 лютого 2026 року",
@@ -2183,7 +1908,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-101",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№100",
     "rawRegistrationNumber": "№100 від 28 лютого 2026 року",
@@ -2203,7 +1927,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-102",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№101",
     "rawRegistrationNumber": "№101 від 28 лютого 2026 року",
@@ -2223,7 +1946,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-103",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№102",
     "rawRegistrationNumber": "№102 від 28 лютого 2026 року",
@@ -2243,7 +1965,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-104",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№103",
     "rawRegistrationNumber": "№103 від 28 лютого 2026 року",
@@ -2263,7 +1984,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-105",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№104",
     "rawRegistrationNumber": "№104 від 28 лютого 2026 року",
@@ -2283,7 +2003,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-106",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№105",
     "rawRegistrationNumber": "№105 від 28 лютого 2026 року",
@@ -2303,7 +2022,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-107",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№106",
     "rawRegistrationNumber": "№106 від 28 лютого 2026 року",
@@ -2323,7 +2041,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-108",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№107",
     "rawRegistrationNumber": "№107 від 28 лютого 2026 року",
@@ -2343,7 +2060,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-109",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№108",
     "rawRegistrationNumber": "№108 від 28 лютого 2026 року",
@@ -2363,7 +2079,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-110",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№109",
     "rawRegistrationNumber": "№109 від 28 лютого 2026 року",
@@ -2383,7 +2098,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-111",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№110",
     "rawRegistrationNumber": "№110 від 28 лютого 2026 року",
@@ -2403,7 +2117,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-112",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№111",
     "rawRegistrationNumber": "№111 від 28 лютого 2026 року",
@@ -2423,7 +2136,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-113",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№112",
     "rawRegistrationNumber": "№112 від 28 лютого 2026 року",
@@ -2443,7 +2155,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-114",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№113",
     "rawRegistrationNumber": "№113 від 28 лютого 2026 року",
@@ -2463,7 +2174,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-115",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№114",
     "rawRegistrationNumber": "№114 від 28 лютого 2026 року",
@@ -2483,7 +2193,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-116",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№115",
     "rawRegistrationNumber": "№115 від 28 лютого 2026 року",
@@ -2503,7 +2212,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-117",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№116",
     "rawRegistrationNumber": "№116 від 28 лютого 2026 року",
@@ -2523,7 +2231,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-118",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№117",
     "rawRegistrationNumber": "№117 від 28 лютого 2026 року",
@@ -2543,7 +2250,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-119",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№118",
     "rawRegistrationNumber": "№118 від 28 лютого 2026 року",
@@ -2563,7 +2269,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-120",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№119",
     "rawRegistrationNumber": "№119 від 28 лютого 2026 року",
@@ -2583,7 +2288,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-121",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№120",
     "rawRegistrationNumber": "№120 від 28 лютого 2026 року",
@@ -2603,7 +2307,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-122",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№121",
     "rawRegistrationNumber": "№121 від 28 лютого 2026 року",
@@ -2623,7 +2326,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-123",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№122",
     "rawRegistrationNumber": "№122 від 28 лютого 2026 року",
@@ -2643,7 +2345,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-124",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№123",
     "rawRegistrationNumber": "№123 від 28 лютого 2026 року",
@@ -2663,7 +2364,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-125",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№124",
     "rawRegistrationNumber": "№124 від 28 лютого 2026 року",
@@ -2683,7 +2383,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-126",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№125",
     "rawRegistrationNumber": "№125 від 28 лютого 2026 року",
@@ -2703,7 +2402,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-127",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№126",
     "rawRegistrationNumber": "№126 від 28 лютого 2026 року",
@@ -2723,7 +2421,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-128",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№127",
     "rawRegistrationNumber": "№127 від 28 лютого 2026 року",
@@ -2743,7 +2440,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-129",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№128",
     "rawRegistrationNumber": "№128 від 28 лютого 2026 року",
@@ -2763,7 +2459,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-130",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№129",
     "rawRegistrationNumber": "№129 від 28 лютого 2026 року",
@@ -2783,7 +2478,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-131",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№130",
     "rawRegistrationNumber": "№130 від 28 лютого 2026 року",
@@ -2803,7 +2497,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-132",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№131",
     "rawRegistrationNumber": "№131 від 28 лютого 2026 року",
@@ -2823,7 +2516,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-133",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№132",
     "rawRegistrationNumber": "№132 від 28 лютого 2026 року",
@@ -2843,7 +2535,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-134",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№133",
     "rawRegistrationNumber": "№133 від 28 лютого 2026 року",
@@ -2863,7 +2554,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-135",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№134",
     "rawRegistrationNumber": "№134 від 28 лютого 2026 року",
@@ -2883,7 +2573,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-136",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№135",
     "rawRegistrationNumber": "№135 від 28 лютого 2026 року",
@@ -2903,7 +2592,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-137",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№136",
     "rawRegistrationNumber": "№136 від 28 лютого 2026 року",
@@ -2923,7 +2611,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-138",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№137",
     "rawRegistrationNumber": "№137 від 28 лютого 2026 року",
@@ -2943,7 +2630,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-139",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№138",
     "rawRegistrationNumber": "№138 від 28 лютого 2026 року",
@@ -2963,7 +2649,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-140",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№139",
     "rawRegistrationNumber": "№139 від 28 лютого 2026 року",
@@ -2983,7 +2668,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-141",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№140",
     "rawRegistrationNumber": "№140 від 28 лютого 2026 року",
@@ -3003,7 +2687,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-142",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№141",
     "rawRegistrationNumber": "№141 від 28 лютого 2026 року",
@@ -3023,7 +2706,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-143",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№142",
     "rawRegistrationNumber": "№142 від 28 лютого 2026 року",
@@ -3043,7 +2725,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-144",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№143",
     "rawRegistrationNumber": "№143 від 28 лютого 2026 року",
@@ -3063,7 +2744,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-145",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№144",
     "rawRegistrationNumber": "№144 від 28 лютого 2026 року",
@@ -3083,7 +2763,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-146",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№145",
     "rawRegistrationNumber": "№145 від 28 лютого 2026 року",
@@ -3103,7 +2782,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-147",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№146",
     "rawRegistrationNumber": "№146 від 28 лютого 2026 року",
@@ -3123,7 +2801,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-148",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№147",
     "rawRegistrationNumber": "№147 від 28 лютого 2026 року",
@@ -3143,7 +2820,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-149",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№148",
     "rawRegistrationNumber": "№148 від 28 лютого 2026 року",
@@ -3163,7 +2839,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-150",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№149",
     "rawRegistrationNumber": "№149 від 28 лютого 2026 року",
@@ -3183,7 +2858,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-151",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№150",
     "rawRegistrationNumber": "№150 від 28 лютого 2026 року",
@@ -3203,7 +2877,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-152",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№152",
     "rawRegistrationNumber": "№152 від 28 лютого 2026 року",
@@ -3223,7 +2896,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-153",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№153",
     "rawRegistrationNumber": "№153 від 28 лютого 2026 року",
@@ -3243,7 +2915,6 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
   },
   {
     "id": "qual-rbeks-154",
-    "registryCategory": "qualification",
     "documentType": "certificate",
     "registrationNumber": "№154",
     "rawRegistrationNumber": "№154 від 28 лютого 2026 року",

@@ -7,7 +7,7 @@ import { AnimatedBackground } from './components/AnimatedBackground';
 import { CertificateDetailModal } from './components/CertificateDetailModal';
 import { dataEngine } from './lib/DataEngine';
 import type { SearchResult } from './lib/DataEngine';
-import type { CertificateRecord, FileEntry, RegistryFilterMode } from './types';
+import type { CertificateRecord, FileEntry } from './types';
 
 const EMPTY_RESULTS: SearchResult[] = [];
 
@@ -24,7 +24,6 @@ function App() {
   const [selectedYear, setSelectedYear] = useState('');
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedDepartment, setSelectedDepartment] = useState('');
-  const [registryFilter, setRegistryFilter] = useState<RegistryFilterMode>('all');
 
   const [activeCertificate, setActiveCertificate] = useState<CertificateRecord | null>(() => {
     const params = new URLSearchParams(window.location.search);
@@ -89,16 +88,11 @@ function App() {
     setSelectedDepartment(value);
   }, []);
 
-  const handleRegistryFilterChange = useCallback((mode: RegistryFilterMode) => {
-    setRegistryFilter(mode);
-  }, []);
-
   const handleResetFilters = useCallback(() => {
     setQuery('');
     setSelectedYear('');
     setSelectedDate('');
     setSelectedDepartment('');
-    setRegistryFilter('all');
     setSearchResetKey((k) => k + 1);
   }, []);
 
@@ -123,30 +117,14 @@ function App() {
     query !== '' ||
     selectedYear !== '' ||
     selectedDate !== '' ||
-    selectedDepartment !== '' ||
-    registryFilter !== 'all';
+    selectedDepartment !== '';
 
-  const shouldShowResults =
-    query !== '' || registryFilter === 'qualification' || selectedDepartment !== '';
+  const shouldShowResults = query !== '' || selectedDepartment !== '';
 
   const searchResults = useMemo(() => {
     if (indexVersion < 0 || !shouldShowResults) return EMPTY_RESULTS;
-    return dataEngine.search(
-      query,
-      selectedYear,
-      selectedDate,
-      selectedDepartment,
-      registryFilter
-    );
-  }, [
-    query,
-    selectedYear,
-    selectedDate,
-    selectedDepartment,
-    registryFilter,
-    indexVersion,
-    shouldShowResults,
-  ]);
+    return dataEngine.search(query, selectedYear, selectedDate, selectedDepartment);
+  }, [query, selectedYear, selectedDate, selectedDepartment, indexVersion, shouldShowResults]);
 
   return (
     <div className="relative min-h-screen bg-slate-50 overflow-hidden">
@@ -195,14 +173,12 @@ function App() {
                   onDateChange={handleDateChange}
                   selectedDepartment={selectedDepartment}
                   onDepartmentChange={handleDepartmentChange}
-                  registryFilter={registryFilter}
-                  onRegistryFilterChange={handleRegistryFilterChange}
                 />
               </div>
 
               {shouldShowResults && (
                 <FilesTable
-                  key={`${query}|${selectedYear}|${selectedDate}|${selectedDepartment}|${registryFilter}`}
+                  key={`${query}|${selectedYear}|${selectedDate}|${selectedDepartment}`}
                   results={searchResults}
                   searchTerm={query}
                   hasActiveFilters={hasActiveFilters}

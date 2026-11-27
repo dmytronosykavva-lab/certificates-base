@@ -1,7 +1,7 @@
 import { memo, useCallback, useMemo, useState } from 'react';
 import type { FC, ReactNode } from 'react';
 import type { SearchResult } from '../lib/DataEngine';
-import type { CertificateRecord, DocumentType, RegistryCategory } from '../types';
+import type { CertificateRecord, DocumentType } from '../types';
 
 const highlightText = (text: string, query: string): ReactNode => {
   const trimmedQuery = query.trim();
@@ -29,7 +29,6 @@ interface ExtraField {
 
 interface ParsedCertificate {
   id: string;
-  registryCategory: RegistryCategory;
   documentType: DocumentType;
   qualificationRecord?: CertificateRecord;
   matchedName: string;
@@ -54,7 +53,7 @@ const cleanValue = (val: unknown): string => {
 };
 
 const parseCertificateRow = (item: SearchResult, index: number): ParsedCertificate | null => {
-  // 1. Запис із нормалізованої кваліфікаційної бази (163 записи)
+  // 1. Запис із типізованого реєстру РБЕКС (154 записи)
   if (item.qualificationRecord) {
     const rec = item.qualificationRecord;
     const extraFields: ExtraField[] = [];
@@ -75,7 +74,6 @@ const parseCertificateRow = (item: SearchResult, index: number): ParsedCertifica
 
     return {
       id: rec.id,
-      registryCategory: 'qualification',
       documentType: rec.documentType,
       qualificationRecord: rec,
       matchedName: rec.fullName,
@@ -227,7 +225,6 @@ const parseCertificateRow = (item: SearchResult, index: number): ParsedCertifica
 
   return {
     id: `${file.id}-${index}`,
-    registryCategory: 'general',
     documentType: 'certificate',
     matchedName: cleanedMatchedName || fullName,
     fullName,
@@ -259,7 +256,7 @@ interface CertificateCardProps {
 
 const CertificateCard: FC<CertificateCardProps> = memo(
   ({ item, searchTerm, onSelectQualification }) => {
-    const isQualification = item.registryCategory === 'qualification';
+    const isInteractive = Boolean(item.qualificationRecord);
     const headerTitle = item.fullName || item.matchedName;
 
     if (!item.hasDetails) {
@@ -280,18 +277,18 @@ const CertificateCard: FC<CertificateCardProps> = memo(
       }
     };
 
-    const cardContainerClass = isQualification
+    const cardContainerClass = isInteractive
       ? 'w-full h-auto rounded-lg border border-slate-200 border-l-[3px] border-l-[#002b5c] bg-white hover:border-[#002b5c]/40 hover:border-l-[#002b5c] hover:shadow-sm p-4 sm:p-5 transition-all duration-200 flex flex-col gap-3.5 cursor-pointer'
       : 'w-full h-auto rounded-lg border border-slate-200 bg-white hover:border-[#002b5c]/40 hover:shadow-sm p-4 sm:p-5 transition-all duration-200 flex flex-col gap-3.5';
 
     return (
       <div
         className={cardContainerClass}
-        onClick={isQualification ? handleCardClick : undefined}
-        role={isQualification ? 'button' : undefined}
-        tabIndex={isQualification ? 0 : undefined}
+        onClick={isInteractive ? handleCardClick : undefined}
+        role={isInteractive ? 'button' : undefined}
+        tabIndex={isInteractive ? 0 : undefined}
         onKeyDown={
-          isQualification
+          isInteractive
             ? (e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
@@ -301,7 +298,7 @@ const CertificateCard: FC<CertificateCardProps> = memo(
             : undefined
         }
       >
-        {/* Верхній заголовок картки: ПІБ слухача (без дублювання всередині сітки) + стримані теги */}
+        {/* Верхній заголовок картки: чиста типографіка ПІБ (плюс акуратний сірий тег «Подяка» для запису №95) */}
         <div className="flex flex-wrap items-center justify-between gap-2 w-full">
           <div className="flex flex-wrap items-center gap-2 min-w-0">
             {headerTitle && (
@@ -310,27 +307,14 @@ const CertificateCard: FC<CertificateCardProps> = memo(
               </span>
             )}
 
-            {isQualification && (
-              <>
-                <span className="inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium bg-[#002b5c]/[0.08] text-[#002b5c] border border-[#002b5c]/15 shrink-0">
-                  Кваліфікаційний реєстр
-                </span>
-
-                {item.documentType === 'internship' && (
-                  <span className="inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200 shrink-0">
-                    Міжнародне стажування
-                  </span>
-                )}
-                {item.documentType === 'acknowledgement' && (
-                  <span className="inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200 shrink-0">
-                    Подяка
-                  </span>
-                )}
-              </>
+            {item.documentType === 'acknowledgement' && (
+              <span className="inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200 shrink-0">
+                Подяка
+              </span>
             )}
           </div>
 
-          {isQualification && item.qualificationRecord && (
+          {isInteractive && (
             <span className="inline-flex items-center gap-1 text-xs font-medium text-[#002b5c] hover:underline shrink-0">
               <span>Детальніше / Верифікація</span>
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

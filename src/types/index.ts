@@ -7,15 +7,10 @@ export interface FileEntry {
   filePath: string;
 }
 
-export type RegistryCategory = 'qualification' | 'general';
-
 export type DocumentType = 'certificate' | 'internship' | 'acknowledgement';
-
-export type RegistryFilterMode = 'all' | 'qualification';
 
 export interface CertificateRecord {
   id: string;
-  registryCategory: 'qualification';
   documentType: DocumentType;
   registrationNumber: string;
   rawRegistrationNumber: string;
@@ -25,7 +20,7 @@ export interface CertificateRecord {
   fullName: string;
   programTitle: string;
   department: string;
-  facultyGroup: 'ННІ філософії, культурології, політології' | 'Факультет РБЕКС';
+  facultyGroup: string;
   targetAudience?: string;
   hours: number | null;
   ects: number | null;

@@ -13,7 +13,7 @@ const DOC_TYPE_META = {
     title: 'СЕРТИФІКАТ ПРО ПІДВИЩЕННЯ КВАЛІФІКАЦІЇ',
   },
   internship: {
-    label: 'Міжнародне стажування',
+    label: 'Стажування',
     title: 'ДОКУМЕНТ ПРО НАУКОВО-ПЕДАГОГІЧНЕ СТАЖУВАННЯ',
   },
   acknowledgement: {
@@ -98,16 +98,13 @@ export const CertificateDetailModal: FC<CertificateDetailModalProps> = memo(
                     Каразінський університет
                   </span>
                   <span className="text-[11px] sm:text-xs text-slate-300 mt-0.5">
-                    Офіційна верифікація запису у кваліфікаційному реєстрі
+                    Офіційна верифікація документа в реєстрі Каразінського університету
                   </span>
                 </div>
               </div>
 
-              {/* Монохромні напівпрозорі плашки без іконок */}
+              {/* Монохромна напівпрозора плашка типу документа */}
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-white/10 text-white/90 border border-white/20 text-xs font-medium">
-                  Кваліфікаційний реєстр
-                </span>
                 <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-white/10 text-white/90 border border-white/20 text-xs font-medium">
                   {meta.label}
                 </span>

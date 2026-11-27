@@ -1,6 +1,6 @@
 import * as XLSX from 'xlsx';
 import { QUALIFICATION_REGISTRY } from '../data/qualificationRegistry';
-import type { CertificateRecord, FileEntry, RegistryFilterMode } from '../types';
+import type { CertificateRecord, FileEntry } from '../types';
 
 export interface SearchResult {
   file: FileEntry;
@@ -24,11 +24,8 @@ interface IndexedQualification {
 const buildQualificationIndex = (): IndexedQualification[] =>
   QUALIFICATION_REGISTRY.map((record) => {
     const virtualFile: FileEntry = {
-      id: `qualification-${record.facultyGroup}`,
-      fileName:
-        record.facultyGroup === 'Факультет РБЕКС'
-          ? 'Реєстр_виданих_документів_РБЕКС.xlsx'
-          : 'Реєстр_виданих_документів ННІ філософії, культурології, політології.xlsx',
+      id: `registry-${record.facultyGroup}`,
+      fileName: 'Реєстр_виданих_документів_РБЕКС.xlsx',
       title: record.programTitle,
       year: record.year,
       date: record.period,
@@ -49,11 +46,9 @@ const buildQualificationIndex = (): IndexedQualification[] =>
       record.period,
       record.signedBy,
       record.notes ?? '',
-      record.documentType === 'internship'
-        ? 'міжнародне стажування'
-        : record.documentType === 'acknowledgement'
-          ? 'подяка відзнака'
-          : 'сертифікат підвищення кваліфікації',
+      record.documentType === 'acknowledgement'
+        ? 'подяка відзнака'
+        : 'сертифікат підвищення кваліфікації',
     ]
       .join(' ')
       .toLowerCase();
@@ -66,11 +61,6 @@ const QUALIFICATION_BY_ID = new Map<string, CertificateRecord>(
   QUALIFICATION_REGISTRY.map((record) => [record.id, record])
 );
 
-/**
- * Заповнює вертикально об'єднані комірки (merges в межах однієї колонки),
- * щоб кожен рядок слухача отримував спільні значення (назву програми,
- * підрозділ, обсяг ЄКТС, період, підписанта).
- */
 function fillVerticalMerges(sheet: XLSX.WorkSheet): void {
   const merges = sheet['!merges'];
   if (!Array.isArray(merges) || merges.length === 0) return;
@@ -108,10 +98,6 @@ class DataEngine {
 
   getQualificationById(id: string): CertificateRecord | undefined {
     return QUALIFICATION_BY_ID.get(id);
-  }
-
-  getQualificationCount(): number {
-    return QUALIFICATION_REGISTRY.length;
   }
 
   async loadAllFiles() {
@@ -274,29 +260,26 @@ class DataEngine {
     query: string,
     selectedYear: string,
     selectedDate: string,
-    selectedDepartment = '',
-    registryFilter: RegistryFilterMode = 'all'
+    selectedDepartment = ''
   ): SearchResult[] {
     const q = query.toLowerCase().trim();
     const deptFilterLower = selectedDepartment.toLowerCase().trim();
-    const shouldBrowseQualification =
-      registryFilter === 'qualification' || Boolean(deptFilterLower);
 
-    if (!q && !shouldBrowseQualification) {
+    if (!q && !deptFilterLower) {
       return [];
     }
 
     const results: SearchResult[] = [];
 
-    // 1. Пошук та фільтрація по типізованій кваліфікаційній базі (163 записи: ННІ філософії + РБЕКС)
+    // 1. Пошук та фільтрація по типізованому реєстру РБЕКС (154 записи)
     for (const item of QUALIFICATION_INDEX) {
       const rec = item.record;
       if (selectedYear && rec.year !== selectedYear) continue;
       if (selectedDate && rec.period !== selectedDate && rec.issueDate !== selectedDate) continue;
       if (
         deptFilterLower &&
-        rec.facultyGroup.toLowerCase() !== deptFilterLower &&
-        !rec.department.toLowerCase().includes(deptFilterLower)
+        rec.department.toLowerCase() !== deptFilterLower &&
+        rec.facultyGroup.toLowerCase() !== deptFilterLower
       ) {
         continue;
       }
@@ -309,8 +292,8 @@ class DataEngine {
       });
     }
 
-    // Якщо увімкнено режим «Тільки кваліфікаційний реєстр» або немає текстового запиту — повертаємо результати кваліфікаційної бази
-    if (registryFilter === 'qualification' || !q) {
+    // Якщо текстовий запит порожній (фільтрація суто за обраним підрозділом РБЕКС) — повертаємо всі 154 відповідні записи
+    if (!q) {
       return results;
     }
 
