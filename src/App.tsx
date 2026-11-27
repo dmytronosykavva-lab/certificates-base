@@ -4,9 +4,10 @@ import { SearchInput } from './components/SearchInput';
 import { Filters } from './components/Filters';
 import { FilesTable } from './components/FilesTable';
 import { AnimatedBackground } from './components/AnimatedBackground';
+import { CertificateDetailModal } from './components/CertificateDetailModal';
 import { dataEngine } from './lib/DataEngine';
 import type { SearchResult } from './lib/DataEngine';
-import type { FileEntry } from './types';
+import type { CertificateRecord, FileEntry, RegistryFilterMode } from './types';
 
 const EMPTY_RESULTS: SearchResult[] = [];
 
@@ -23,6 +24,15 @@ function App() {
   const [query, setQuery] = useState('');
   const [selectedYear, setSelectedYear] = useState('');
   const [selectedDate, setSelectedDate] = useState('');
+  const [selectedDepartment, setSelectedDepartment] = useState('');
+  const [registryFilter, setRegistryFilter] = useState<RegistryFilterMode>('all');
+
+  // Стан відкритої картки детальної інформації / верифікації сертифіката (підтримує URL ?cert=<id>)
+  const [activeCertificate, setActiveCertificate] = useState<CertificateRecord | null>(() => {
+    const params = new URLSearchParams(window.location.search);
+    const certId = params.get('cert') || params.get('verify');
+    return certId ? (dataEngine.getQualificationById(certId) ?? null) : null;
+  });
 
   const [cacheProgress, setCacheProgress] = useState(0);
   const [cacheTotal, setCacheTotal] = useState(0);
@@ -46,8 +56,7 @@ function App() {
         const rawData = await response.json();
         const files = rawData as FileEntry[];
         setData(files);
-        
-        // Start background caching
+
         dataEngine.setFiles(files);
         dataEngine.onProgress((progress, total) => {
           setCacheProgress(progress);
@@ -56,9 +65,8 @@ function App() {
             setIndexVersion((version) => version + 1);
           }
         });
-        
-        dataEngine.loadAllFiles().catch(console.error);
 
+        dataEngine.loadAllFiles().catch(console.error);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Помилка при читанні бази даних.');
       } finally {
@@ -82,11 +90,52 @@ function App() {
     setSelectedDate(value);
   }, []);
 
+  const handleDepartmentChange = useCallback((value: string) => {
+    setSelectedDepartment(value);
+  }, []);
+
+  const handleRegistryFilterChange = useCallback((mode: RegistryFilterMode) => {
+    setRegistryFilter(mode);
+  }, []);
+
+  const handleSelectQualification = useCallback((record: CertificateRecord) => {
+    setActiveCertificate(record);
+    const url = new URL(window.location.href);
+    url.searchParams.set('cert', record.id);
+    window.history.replaceState({}, '', url.toString());
+  }, []);
+
+  const handleCloseCertificate = useCallback(() => {
+    setActiveCertificate(null);
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('cert') || url.searchParams.has('verify')) {
+      url.searchParams.delete('cert');
+      url.searchParams.delete('verify');
+      window.history.replaceState({}, '', url.toString());
+    }
+  }, []);
+
+  const shouldShowResults =
+    query !== '' || registryFilter === 'qualification' || selectedDepartment !== '';
+
   const searchResults = useMemo(() => {
-    // indexVersion використовується як тригер повторного пошуку після догрузки нових файлів
-    if (indexVersion < 0 || !query) return EMPTY_RESULTS;
-    return dataEngine.search(query, selectedYear, selectedDate);
-  }, [query, selectedYear, selectedDate, indexVersion]);
+    if (indexVersion < 0 || !shouldShowResults) return EMPTY_RESULTS;
+    return dataEngine.search(
+      query,
+      selectedYear,
+      selectedDate,
+      selectedDepartment,
+      registryFilter
+    );
+  }, [
+    query,
+    selectedYear,
+    selectedDate,
+    selectedDepartment,
+    registryFilter,
+    indexVersion,
+    shouldShowResults,
+  ]);
 
   return (
     <div className="relative min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50/40 overflow-hidden">
@@ -126,26 +175,36 @@ function App() {
               <div className="mb-6">
                 <SearchInput onSearch={handleSearch} />
               </div>
-              
+
               <Filters
                 data={data}
                 selectedYear={selectedYear}
                 onYearChange={handleYearChange}
                 selectedDate={selectedDate}
                 onDateChange={handleDateChange}
+                selectedDepartment={selectedDepartment}
+                onDepartmentChange={handleDepartmentChange}
+                registryFilter={registryFilter}
+                onRegistryFilterChange={handleRegistryFilterChange}
               />
             </div>
 
-            {query !== '' && (
+            {shouldShowResults && (
               <FilesTable
-                key={`${query}|${selectedYear}|${selectedDate}`}
+                key={`${query}|${selectedYear}|${selectedDate}|${selectedDepartment}|${registryFilter}`}
                 results={searchResults}
                 searchTerm={query}
+                onSelectQualification={handleSelectQualification}
               />
             )}
           </div>
         )}
       </main>
+
+      <CertificateDetailModal
+        record={activeCertificate}
+        onClose={handleCloseCertificate}
+      />
     </div>
   );
 }

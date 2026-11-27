@@ -1,10 +1,12 @@
 import * as XLSX from 'xlsx';
-import type { FileEntry } from '../types';
+import { QUALIFICATION_REGISTRY } from '../data/qualificationRegistry';
+import type { CertificateRecord, FileEntry, RegistryFilterMode } from '../types';
 
 export interface SearchResult {
   file: FileEntry;
   matchedName: string;
   matchedRowData?: Record<string, unknown>;
+  qualificationRecord?: CertificateRecord;
 }
 
 interface CachedRow {
@@ -12,6 +14,57 @@ interface CachedRow {
   values: string[];
   searchStr: string;
 }
+
+interface IndexedQualification {
+  record: CertificateRecord;
+  virtualFile: FileEntry;
+  searchStr: string;
+}
+
+const buildQualificationIndex = (): IndexedQualification[] =>
+  QUALIFICATION_REGISTRY.map((record) => {
+    const virtualFile: FileEntry = {
+      id: `qualification-${record.facultyGroup}`,
+      fileName:
+        record.facultyGroup === 'Факультет РБЕКС'
+          ? 'Реєстр_виданих_документів_РБЕКС.xlsx'
+          : 'Реєстр_виданих_документів ННІ філософії, культурології, політології.xlsx',
+      title: record.programTitle,
+      year: record.year,
+      date: record.period,
+      filePath: '',
+    };
+
+    const searchStr = [
+      record.fullName,
+      record.registrationNumber,
+      record.rawRegistrationNumber,
+      record.programTitle,
+      record.department,
+      record.facultyGroup,
+      record.targetAudience ?? '',
+      record.volumeDisplay,
+      record.deliveryForm ?? '',
+      record.issueDate,
+      record.period,
+      record.signedBy,
+      record.notes ?? '',
+      record.documentType === 'internship'
+        ? 'міжнародне стажування'
+        : record.documentType === 'acknowledgement'
+          ? 'подяка відзнака'
+          : 'сертифікат підвищення кваліфікації',
+    ]
+      .join(' ')
+      .toLowerCase();
+
+    return { record, virtualFile, searchStr };
+  });
+
+const QUALIFICATION_INDEX: IndexedQualification[] = buildQualificationIndex();
+const QUALIFICATION_BY_ID = new Map<string, CertificateRecord>(
+  QUALIFICATION_REGISTRY.map((record) => [record.id, record])
+);
 
 /**
  * Заповнює вертикально об'єднані комірки (merges в межах однієї колонки),
@@ -23,7 +76,6 @@ function fillVerticalMerges(sheet: XLSX.WorkSheet): void {
   if (!Array.isArray(merges) || merges.length === 0) return;
 
   for (const merge of merges) {
-    // Копіюємо лише суто вертикальні об'єднання в межах однієї колонки
     if (merge.s.c === merge.e.c && merge.e.r > merge.s.r) {
       const topCellAddr = XLSX.utils.encode_cell({ r: merge.s.r, c: merge.s.c });
       const topCell = sheet[topCellAddr];
@@ -54,6 +106,14 @@ class DataEngine {
     this.progressCallback = cb;
   }
 
+  getQualificationById(id: string): CertificateRecord | undefined {
+    return QUALIFICATION_BY_ID.get(id);
+  }
+
+  getQualificationCount(): number {
+    return QUALIFICATION_REGISTRY.length;
+  }
+
   async loadAllFiles() {
     if (this.isLoading || this.isLoaded || this.files.length === 0) return;
     this.isLoading = true;
@@ -72,14 +132,12 @@ class DataEngine {
                 const wb = XLSX.read(buf, { type: 'array' });
                 const cachedRows: CachedRow[] = [];
 
-                // Проходимо по всіх аркушах книги Excel
                 for (const sheetName of wb.SheetNames) {
                   const sheet = wb.Sheets[sheetName];
                   if (!sheet) continue;
 
                   fillVerticalMerges(sheet);
 
-                  // Зчитуємо матрицю рядків один раз (defval: '' зберігає точні індекси колонок незалежно від !ref)
                   const rawRows = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
                     header: 1,
                     defval: '',
@@ -133,7 +191,6 @@ class DataEngine {
                     return s || `__EMPTY_${idx}`;
                   });
 
-                  // Визначаємо індекс колонки з ПІБ, щоб відсіяти порожні рядки-шаблони в кінці таблиць
                   const nameColIdx = headers.findIndex((h) => {
                     const lh = h.toLowerCase();
                     return (
@@ -144,7 +201,6 @@ class DataEngine {
                     );
                   });
 
-                  // Формуємо об'єкти рядків безпосередньо з матриці rawRows (без зсуву відносно !ref A2:K19)
                   for (let r = headerIndex + 1; r < rawRows.length; r++) {
                     const rowArr = rawRows[r];
                     if (!Array.isArray(rowArr)) continue;
@@ -164,7 +220,7 @@ class DataEngine {
                       const rawCell = rowArr[c];
                       const val =
                         rawCell !== null && rawCell !== undefined
-                          ? String(rawCell).replace(/\s+/g, ' ').trim()
+                          ? String(rawCell).replace(/\u00A0/g, ' ').replace(/\s+/g, ' ').trim()
                           : '';
                       if (val) {
                         rowObj[headers[c]] = val;
@@ -214,14 +270,51 @@ class DataEngine {
     this.isLoaded = true;
   }
 
-  search(query: string, selectedYear: string, selectedDate: string): SearchResult[] {
+  search(
+    query: string,
+    selectedYear: string,
+    selectedDate: string,
+    selectedDepartment = '',
+    registryFilter: RegistryFilterMode = 'all'
+  ): SearchResult[] {
     const q = query.toLowerCase().trim();
-    if (!q) {
+    const deptFilterLower = selectedDepartment.toLowerCase().trim();
+    const shouldBrowseQualification =
+      registryFilter === 'qualification' || Boolean(deptFilterLower);
+
+    if (!q && !shouldBrowseQualification) {
       return [];
     }
 
     const results: SearchResult[] = [];
 
+    // 1. Пошук та фільтрація по типізованій кваліфікаційній базі (163 записи: ННІ філософії + РБЕКС)
+    for (const item of QUALIFICATION_INDEX) {
+      const rec = item.record;
+      if (selectedYear && rec.year !== selectedYear) continue;
+      if (selectedDate && rec.period !== selectedDate && rec.issueDate !== selectedDate) continue;
+      if (
+        deptFilterLower &&
+        rec.facultyGroup.toLowerCase() !== deptFilterLower &&
+        !rec.department.toLowerCase().includes(deptFilterLower)
+      ) {
+        continue;
+      }
+      if (q && !item.searchStr.includes(q)) continue;
+
+      results.push({
+        file: item.virtualFile,
+        matchedName: rec.fullName,
+        qualificationRecord: rec,
+      });
+    }
+
+    // Якщо увімкнено режим «Тільки кваліфікаційний реєстр» або немає текстового запиту — повертаємо результати кваліфікаційної бази
+    if (registryFilter === 'qualification' || !q) {
+      return results;
+    }
+
+    // 2. Пошук по загальних Excel-таблицях із public/programs/
     for (const file of this.files) {
       if (selectedYear && file.year !== selectedYear) continue;
       if (selectedDate && file.date !== selectedDate) continue;
@@ -229,6 +322,7 @@ class DataEngine {
       const data = this.fileCache.get(file.id);
       if (data) {
         for (const cachedRow of data) {
+          if (deptFilterLower && !cachedRow.searchStr.includes(deptFilterLower)) continue;
           if (cachedRow.searchStr.includes(q)) {
             const matchedCell =
               cachedRow.values.find((cell) => cell.toLowerCase().includes(q)) || q;
@@ -241,6 +335,7 @@ class DataEngine {
         }
       }
     }
+
     return results;
   }
 }
