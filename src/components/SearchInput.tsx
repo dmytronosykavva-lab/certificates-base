@@ -19,7 +19,6 @@ export const SearchInput: FC<SearchInputProps> = memo(({ onSearch, delay = 350 }
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSentRef = useRef('');
 
-  // Очищаємо відкладений таймер при демонтажі компонента
   useEffect(() => {
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
@@ -28,7 +27,6 @@ export const SearchInput: FC<SearchInputProps> = memo(({ onSearch, delay = 350 }
 
   const emit = (next: string) => {
     const trimmed = next.trim();
-    // Не тривожимо батька, якщо фінальний запит не змінився (наприклад, додано пробіл)
     if (trimmed === lastSentRef.current) return;
     lastSentRef.current = trimmed;
     onSearch(trimmed);
@@ -51,9 +49,9 @@ export const SearchInput: FC<SearchInputProps> = memo(({ onSearch, delay = 350 }
   return (
     <div className="relative w-full group">
       <div className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none">
-        <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center transition-all duration-300 group-hover:bg-primary group-hover:text-white group-focus-within:bg-primary group-focus-within:text-accent group-focus-within:scale-105 shadow-2xs">
+        <div className="w-9 h-9 rounded-lg bg-[#002b5c]/[0.08] text-[#002b5c] flex items-center justify-center transition-colors duration-200 group-hover:bg-[#002b5c] group-hover:text-white group-focus-within:bg-[#002b5c] group-focus-within:text-white">
           <svg
-            className="w-4 h-4 transition-transform duration-300"
+            className="w-4 h-4"
             aria-hidden="true"
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
@@ -71,7 +69,7 @@ export const SearchInput: FC<SearchInputProps> = memo(({ onSearch, delay = 350 }
       </div>
       <input
         type="text"
-        className="block w-full p-4 pl-15 pr-12 text-sm sm:text-base text-slate-900 border border-slate-200 rounded-lg bg-white/95 shadow-md hover:shadow-lg hover:border-primary/60 focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/15 transition-all duration-300 placeholder:text-slate-400"
+        className="block w-full p-4 pl-15 pr-12 text-sm sm:text-base text-slate-900 border border-slate-200 rounded-lg bg-white shadow-2xs hover:border-[#002b5c]/40 focus:outline-none focus:border-[#002b5c] focus:ring-4 focus:ring-[#002b5c]/10 transition-all duration-200 placeholder:text-slate-400"
         placeholder="Введіть прізвище, назву курсу або ключові слова..."
         value={value}
         onChange={handleChange}
@@ -81,9 +79,9 @@ export const SearchInput: FC<SearchInputProps> = memo(({ onSearch, delay = 350 }
           type="button"
           onClick={handleClear}
           aria-label="Очистити пошук"
-          className="absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400 hover:text-primary transition-all duration-300 cursor-pointer"
+          className="absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400 hover:text-[#002b5c] transition-colors duration-200 cursor-pointer"
         >
-          <span className="w-7 h-7 rounded-full hover:bg-primary/10 flex items-center justify-center transition-all duration-300">
+          <span className="w-7 h-7 rounded-full hover:bg-slate-100 flex items-center justify-center transition-colors duration-200">
             ✕
           </span>
         </button>
@@ -93,4 +91,3 @@ export const SearchInput: FC<SearchInputProps> = memo(({ onSearch, delay = 350 }
 });
 
 SearchInput.displayName = 'SearchInput';
-

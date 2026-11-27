@@ -3,19 +3,16 @@ import type { FC, ReactNode } from 'react';
 import type { SearchResult } from '../lib/DataEngine';
 import type { CertificateRecord, DocumentType, RegistryCategory } from '../types';
 
-const highlightText = (text: string, query: string, isQualification = false): ReactNode => {
+const highlightText = (text: string, query: string): ReactNode => {
   const trimmedQuery = query.trim();
   if (!trimmedQuery || !text) return text;
 
   const escapedQuery = trimmedQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const parts = text.split(new RegExp(`(${escapedQuery})`, 'gi'));
-  const markClass = isQualification
-    ? 'bg-[#D4AF37]/25 text-[#002b5c] font-semibold rounded px-1'
-    : 'bg-yellow-200 text-slate-900 rounded px-1';
 
   return parts.map((part, index) =>
     part.toLowerCase() === trimmedQuery.toLowerCase() ? (
-      <mark key={index} className={markClass}>
+      <mark key={index} className="bg-[#002b5c]/10 text-[#002b5c] font-semibold rounded px-0.5">
         {part}
       </mark>
     ) : (
@@ -57,7 +54,7 @@ const cleanValue = (val: unknown): string => {
 };
 
 const parseCertificateRow = (item: SearchResult, index: number): ParsedCertificate | null => {
-  // 1. Якщо це запис із нормалізованої кваліфікаційної бази (163 записи)
+  // 1. Запис із нормалізованої кваліфікаційної бази (163 записи)
   if (item.qualificationRecord) {
     const rec = item.qualificationRecord;
     const extraFields: ExtraField[] = [];
@@ -88,10 +85,7 @@ const parseCertificateRow = (item: SearchResult, index: number): ParsedCertifica
       program: rec.programTitle,
       volume: rec.volumeDisplay,
       topic: '',
-      documentNumber:
-        rec.rawRegistrationNumber !== rec.registrationNumber
-          ? `${rec.registrationNumber} (${rec.rawRegistrationNumber})`
-          : rec.registrationNumber,
+      documentNumber: rec.registrationNumber,
       signatory: rec.signedBy,
       notes: rec.notes ?? '',
       extraFields,
@@ -251,9 +245,9 @@ const parseCertificateRow = (item: SearchResult, index: number): ParsedCertifica
 };
 
 const fieldBoxClass =
-  'flex flex-col sm:flex-row items-start gap-1 sm:gap-2 p-2.5 rounded-md bg-white/90 hover:bg-white border border-slate-100 w-full h-auto break-words whitespace-normal transition-all duration-300';
+  'flex flex-col sm:flex-row items-start gap-1 sm:gap-2 p-2.5 rounded-md bg-slate-50/70 border border-slate-100 w-full h-auto break-words whitespace-normal';
 const labelClass =
-  'text-sm font-semibold text-primary break-words whitespace-normal w-full sm:w-auto';
+  'text-sm font-semibold text-[#002b5c] break-words whitespace-normal w-full sm:w-auto';
 const valueClass =
   'text-sm text-slate-700 break-words whitespace-normal w-full sm:flex-1';
 
@@ -266,16 +260,15 @@ interface CertificateCardProps {
 const CertificateCard: FC<CertificateCardProps> = memo(
   ({ item, searchTerm, onSelectQualification }) => {
     const isQualification = item.registryCategory === 'qualification';
+    const headerTitle = item.fullName || item.matchedName;
 
-    // Fallback UI: суперкомпактна картка, якщо крім ПІБ немає жодних інших даних
     if (!item.hasDetails) {
-      const displayTitle = item.fullName || item.matchedName;
-      if (!displayTitle) return null;
+      if (!headerTitle) return null;
 
       return (
-        <div className="w-full h-auto rounded-lg border border-slate-200 bg-slate-50/90 px-4 py-3 shadow-2xs hover:shadow-md hover:border-primary/30 transition-all duration-300 flex items-center">
-          <span className="inline-block max-w-full bg-accent/25 text-primary font-medium border border-accent/40 px-3 py-1 rounded-md text-xs sm:text-sm break-words whitespace-normal">
-            {highlightText(displayTitle, searchTerm)}
+        <div className="w-full h-auto rounded-lg border border-slate-200 bg-white px-4 py-3 hover:border-[#002b5c]/40 hover:shadow-sm transition-all duration-200 flex items-center">
+          <span className="text-sm sm:text-base font-semibold text-slate-900 break-words whitespace-normal">
+            {highlightText(headerTitle, searchTerm)}
           </span>
         </div>
       );
@@ -288,8 +281,8 @@ const CertificateCard: FC<CertificateCardProps> = memo(
     };
 
     const cardContainerClass = isQualification
-      ? 'w-full h-auto rounded-lg border border-[#D4AF37]/45 border-l-4 border-l-[#D4AF37] bg-[#D4AF37]/[0.06] hover:bg-[#D4AF37]/[0.12] p-4 sm:p-5 shadow-xs hover:shadow-md transition-all duration-300 flex flex-col gap-3 cursor-pointer'
-      : 'w-full h-auto rounded-lg border border-slate-200 bg-slate-50/90 p-4 sm:p-5 shadow-2xs hover:shadow-md hover:border-primary/30 transition-all duration-300 flex flex-col gap-3';
+      ? 'w-full h-auto rounded-lg border border-slate-200 border-l-[3px] border-l-[#002b5c] bg-white hover:border-[#002b5c]/40 hover:border-l-[#002b5c] hover:shadow-sm p-4 sm:p-5 transition-all duration-200 flex flex-col gap-3.5 cursor-pointer'
+      : 'w-full h-auto rounded-lg border border-slate-200 bg-white hover:border-[#002b5c]/40 hover:shadow-sm p-4 sm:p-5 transition-all duration-200 flex flex-col gap-3.5';
 
     return (
       <div
@@ -308,51 +301,37 @@ const CertificateCard: FC<CertificateCardProps> = memo(
             : undefined
         }
       >
-        {/* Верхній рядок картки: ПІБ + контрастні корпоративні бейджі для кваліфікаційної бази */}
+        {/* Верхній заголовок картки: ПІБ слухача (без дублювання всередині сітки) + стримані теги */}
         <div className="flex flex-wrap items-center justify-between gap-2 w-full">
           <div className="flex flex-wrap items-center gap-2 min-w-0">
-            {isQualification ? (
+            {headerTitle && (
+              <span className="text-base sm:text-lg font-semibold text-slate-900 break-words whitespace-normal">
+                {highlightText(headerTitle, searchTerm)}
+              </span>
+            )}
+
+            {isQualification && (
               <>
-                <span className="text-base sm:text-lg font-semibold text-[#002b5c] break-words whitespace-normal">
-                  {highlightText(item.fullName, searchTerm, true)}
+                <span className="inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium bg-[#002b5c]/[0.08] text-[#002b5c] border border-[#002b5c]/15 shrink-0">
+                  Кваліфікаційний реєстр
                 </span>
 
-                {/* Контрастний корпоративний pill-badge «Кваліфікаційний реєстр» */}
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#002b5c] border border-[#D4AF37] text-[#D4AF37] text-[11px] sm:text-xs font-semibold tracking-wide shrink-0 shadow-2xs">
-                  <svg
-                    className="w-3.5 h-3.5 shrink-0"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    aria-hidden="true"
-                  >
-                    <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.06 13.54L7.4 12l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41-5.64 5.66z" />
-                  </svg>
-                  <span>Кваліфікаційний реєстр</span>
-                </span>
-
-                {/* Вторинний тег для міжнародних стажувань та подяк */}
                 {item.documentType === 'internship' && (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-900/10 border border-emerald-700/35 text-emerald-900 text-[11px] sm:text-xs font-semibold shrink-0">
+                  <span className="inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200 shrink-0">
                     Міжнародне стажування
                   </span>
                 )}
                 {item.documentType === 'acknowledgement' && (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-700/40 text-amber-950 text-[11px] sm:text-xs font-semibold shrink-0">
+                  <span className="inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200 shrink-0">
                     Подяка
                   </span>
                 )}
               </>
-            ) : (
-              item.matchedName && (
-                <span className="inline-block max-w-full bg-accent/25 text-primary font-medium border border-accent/40 px-3 py-1 rounded-md text-xs break-words whitespace-normal transition-all duration-300">
-                  {highlightText(item.matchedName, searchTerm)}
-                </span>
-              )
             )}
           </div>
 
           {isQualification && item.qualificationRecord && (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#002b5c] hover:underline shrink-0">
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-[#002b5c] hover:underline shrink-0">
               <span>Детальніше / Верифікація</span>
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -362,45 +341,24 @@ const CertificateCard: FC<CertificateCardProps> = memo(
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full h-auto items-start">
-          {item.fullName && (
-            <div className={fieldBoxClass}>
-              <span className={labelClass}>ПІБ:</span>
-              <span
-                className={
-                  isQualification
-                    ? 'text-sm font-semibold text-[#002b5c] break-words whitespace-normal w-full sm:flex-1'
-                    : valueClass
-                }
-              >
-                {highlightText(item.fullName, searchTerm, isQualification)}
-              </span>
-            </div>
-          )}
-
           {item.department && (
             <div className={fieldBoxClass}>
               <span className={labelClass}>Підрозділ:</span>
-              <span className={valueClass}>
-                {highlightText(item.department, searchTerm, isQualification)}
-              </span>
+              <span className={valueClass}>{highlightText(item.department, searchTerm)}</span>
             </div>
           )}
 
           {item.period && (
             <div className={fieldBoxClass}>
               <span className={labelClass}>Період навчання:</span>
-              <span className={valueClass}>
-                {highlightText(item.period, searchTerm, isQualification)}
-              </span>
+              <span className={valueClass}>{highlightText(item.period, searchTerm)}</span>
             </div>
           )}
 
           {item.program && (
             <div className={fieldBoxClass}>
-              <span className={labelClass}>Освітня програма / Кафедра:</span>
-              <span className={valueClass}>
-                {highlightText(item.program, searchTerm, isQualification)}
-              </span>
+              <span className={labelClass}>Освітня програма:</span>
+              <span className={valueClass}>{highlightText(item.program, searchTerm)}</span>
             </div>
           )}
 
@@ -411,54 +369,42 @@ const CertificateCard: FC<CertificateCardProps> = memo(
                   ? 'Статус відзнаки:'
                   : 'Обсяг (години/кредити):'}
               </span>
-              <span className={valueClass}>
-                {highlightText(item.volume, searchTerm, isQualification)}
-              </span>
+              <span className={valueClass}>{highlightText(item.volume, searchTerm)}</span>
             </div>
           )}
 
           {item.topic && (
             <div className={fieldBoxClass}>
               <span className={labelClass}>Тема роботи:</span>
-              <span className={valueClass}>
-                {highlightText(item.topic, searchTerm, isQualification)}
-              </span>
+              <span className={valueClass}>{highlightText(item.topic, searchTerm)}</span>
             </div>
           )}
 
           {item.documentNumber && (
             <div className={fieldBoxClass}>
               <span className={labelClass}>Номер документа:</span>
-              <span className={valueClass}>
-                {highlightText(item.documentNumber, searchTerm, isQualification)}
-              </span>
+              <span className={valueClass}>{highlightText(item.documentNumber, searchTerm)}</span>
             </div>
           )}
 
           {item.signatory && (
             <div className={fieldBoxClass}>
               <span className={labelClass}>Підписант:</span>
-              <span className={valueClass}>
-                {highlightText(item.signatory, searchTerm, isQualification)}
-              </span>
+              <span className={valueClass}>{highlightText(item.signatory, searchTerm)}</span>
             </div>
           )}
 
           {item.extraFields.map((field) => (
             <div key={field.key} className={fieldBoxClass}>
               <span className={labelClass}>{field.label}:</span>
-              <span className={valueClass}>
-                {highlightText(field.value, searchTerm, isQualification)}
-              </span>
+              <span className={valueClass}>{highlightText(field.value, searchTerm)}</span>
             </div>
           ))}
 
           {item.notes && (
             <div className={`${fieldBoxClass} md:col-span-2`}>
               <span className={labelClass}>Примітки:</span>
-              <span className={valueClass}>
-                {highlightText(item.notes, searchTerm, isQualification)}
-              </span>
+              <span className={valueClass}>{highlightText(item.notes, searchTerm)}</span>
             </div>
           )}
         </div>
@@ -484,11 +430,13 @@ const getParsed = (item: SearchResult, index: number): ParsedCertificate | null 
 interface FilesTableProps {
   results: SearchResult[];
   searchTerm: string;
+  hasActiveFilters?: boolean;
+  onResetFilters?: () => void;
   onSelectQualification?: (record: CertificateRecord) => void;
 }
 
 export const FilesTable: FC<FilesTableProps> = memo(
-  ({ results, searchTerm, onSelectQualification }) => {
+  ({ results, searchTerm, hasActiveFilters = false, onResetFilters, onSelectQualification }) => {
     const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
     const { items, hasMore } = useMemo(() => {
@@ -508,24 +456,47 @@ export const FilesTable: FC<FilesTableProps> = memo(
 
     if (items.length === 0) {
       return (
-        <div className="text-center py-12 px-4 bg-white/95 backdrop-blur-xs border border-slate-200 rounded-lg shadow-md transition-all duration-300">
+        <div className="text-center py-12 px-4 bg-white border border-slate-200 rounded-xl shadow-2xs space-y-3">
           <p className="text-slate-500 text-base sm:text-lg">За вашим запитом нічого не знайдено.</p>
+          {hasActiveFilters && onResetFilters && (
+            <button
+              type="button"
+              onClick={onResetFilters}
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#002b5c] hover:underline cursor-pointer"
+            >
+              <span>✕ Скинути фільтри</span>
+            </button>
+          )}
         </div>
       );
     }
 
     return (
-      <div className="w-full h-auto overflow-hidden bg-white/95 backdrop-blur-xs rounded-lg border border-primary/15 shadow-md transition-all duration-300">
-        <div className="px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-xs uppercase bg-primary/5 border-b border-primary/15 text-primary font-bold tracking-wider">
-          <span>Знайдено записів ({results.length})</span>
+      <div className="w-full h-auto overflow-hidden bg-white rounded-xl border border-slate-200 shadow-2xs">
+        <div className="px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-slate-50 border-b border-slate-200">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-xs uppercase text-[#002b5c] font-bold tracking-wider">
+              Знайдено записів ({results.length})
+            </span>
+            {hasActiveFilters && onResetFilters && (
+              <button
+                type="button"
+                onClick={onResetFilters}
+                className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-[#002b5c] hover:underline transition-colors cursor-pointer"
+              >
+                <span>✕ Скинути фільтри</span>
+              </button>
+            )}
+          </div>
+
           {results.length > items.length && (
-            <span className="normal-case font-medium tracking-normal text-slate-500">
+            <span className="text-xs font-medium text-slate-500">
               Показано {items.length} з {results.length}
             </span>
           )}
         </div>
 
-        <div className="p-4 sm:p-6 flex flex-col gap-4 h-auto">
+        <div className="p-4 sm:p-6 flex flex-col gap-4 h-auto bg-white">
           {items.map((item) => (
             <CertificateCard
               key={item.id}
@@ -539,7 +510,7 @@ export const FilesTable: FC<FilesTableProps> = memo(
             <button
               type="button"
               onClick={handleShowMore}
-              className="self-center mt-2 px-6 py-2.5 rounded-lg border border-primary/30 bg-white text-primary text-sm font-semibold shadow-xs hover:bg-primary hover:text-white hover:shadow-md focus:outline-none focus:ring-4 focus:ring-primary/15 transition-all duration-300 cursor-pointer"
+              className="self-center mt-2 px-6 py-2.5 rounded-lg border border-slate-300 bg-white text-[#002b5c] text-sm font-semibold hover:bg-[#002b5c] hover:text-white hover:border-[#002b5c] focus:outline-none focus:ring-4 focus:ring-[#002b5c]/15 transition-colors duration-200 cursor-pointer"
             >
               Показати ще
             </button>

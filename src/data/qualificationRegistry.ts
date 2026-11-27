@@ -27,7 +27,7 @@ export const QUALIFICATION_REGISTRY: readonly CertificateRecord[] = [
     "ects": 9,
     "volumeDisplay": "270 год. / 9 кред. ЄКТС",
     "signedBy": "Institute of Educational and Professional Development in Budapest",
-    "notes": "Міжнародне стажування: Institute of Educational and Professional Development in Budapest. «Teaching and research at a modem university: challenges, solutions and prospects». Total 270 hours / 9 ECTS. № IIS-IEPD/02001/2026. 02.01-27/02/26"
+    "notes": "Міжнародне стажування: Institute of Educational and Professional Development in Budapest. «Teaching and research at a modern university: challenges, solutions and prospects». Total 270 hours / 9 ECTS. № IIS-IEPD/02001/2026. 02.01-27/02/26"
   },
   {
     "id": "qual-phil-002",
