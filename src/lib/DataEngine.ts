@@ -9,6 +9,21 @@ export interface SearchResult {
   qualificationRecord?: CertificateRecord;
 }
 
+export function certificateToSearchResult(record: CertificateRecord): SearchResult {
+  return {
+    file: {
+      id: `api-${record.id}`,
+      fileName: '',
+      title: record.programTitle,
+      year: record.year,
+      date: record.period,
+      filePath: '',
+    },
+    matchedName: record.fullName,
+    qualificationRecord: record,
+  };
+}
+
 interface CachedRow {
   raw: Record<string, unknown>;
   values: string[];

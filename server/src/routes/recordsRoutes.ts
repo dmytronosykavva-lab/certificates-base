@@ -547,11 +547,13 @@ recordsRoutes.post('/bulk', (req, res) => {
       case 'publish':
       case 'draft':
       case 'archive': {
+        const mappedStatus: PublishStatus =
+          action === 'publish' ? 'published' : action === 'archive' ? 'archived' : 'draft';
         const resUpd = db
           .prepare(
             `UPDATE certificates SET status = ?, updated_at = ? WHERE id IN (${placeholders}) AND deleted_at IS NULL`
           )
-          .run(action, now, ...ids);
+          .run(mappedStatus, now, ...ids);
         return Number(resUpd.changes);
       }
       case 'delete': {

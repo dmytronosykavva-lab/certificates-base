@@ -1,10 +1,12 @@
 import { memo, useMemo } from 'react';
 import type { FC } from 'react';
 import { QUALIFICATION_REGISTRY } from '../data/qualificationRegistry';
+import type { PublicFilterMeta } from '../lib/publicApi';
 import type { FileEntry } from '../types';
 
 interface FiltersProps {
   data: FileEntry[];
+  apiMeta?: PublicFilterMeta | null;
   selectedYear: string;
   onYearChange: (value: string) => void;
   selectedDate: string;
@@ -15,6 +17,7 @@ interface FiltersProps {
 
 export const Filters: FC<FiltersProps> = memo(({
   data,
+  apiMeta,
   selectedYear,
   onYearChange,
   selectedDate,
@@ -23,22 +26,31 @@ export const Filters: FC<FiltersProps> = memo(({
   onDepartmentChange,
 }) => {
   const years = useMemo(() => {
+    if (apiMeta) {
+      return apiMeta.years.filter((y) => y && y !== 'Не вказано');
+    }
     const fromFiles = data.map((item) => item.year).filter((y) => y !== 'Не вказано');
     const fromRegistry = QUALIFICATION_REGISTRY.map((item) => item.year);
     return Array.from(new Set([...fromFiles, ...fromRegistry])).sort((a, b) =>
       b.localeCompare(a)
     );
-  }, [data]);
+  }, [data, apiMeta]);
 
   const departments = useMemo(() => {
+    if (apiMeta) {
+      return apiMeta.departments;
+    }
     return Array.from(new Set(QUALIFICATION_REGISTRY.map((item) => item.department))).sort();
-  }, []);
+  }, [apiMeta]);
 
   const dates = useMemo(() => {
+    if (apiMeta) {
+      return apiMeta.periods.filter((d) => d && d !== 'Не вказано');
+    }
     const fromFiles = data.map((item) => item.date).filter((d) => d !== 'Не вказано');
     const fromRegistry = QUALIFICATION_REGISTRY.map((item) => item.period).filter(Boolean);
     return Array.from(new Set([...fromFiles, ...fromRegistry])).sort();
-  }, [data]);
+  }, [data, apiMeta]);
 
   const selectClassName =
     'block w-full p-3.5 pr-10 text-sm text-slate-900 border border-slate-200 rounded-lg bg-white shadow-2xs hover:border-[#002b5c]/40 focus:outline-none focus:border-[#002b5c] focus:ring-4 focus:ring-[#002b5c]/10 transition-all duration-200 appearance-none cursor-pointer';

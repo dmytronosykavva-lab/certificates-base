@@ -414,29 +414,54 @@ const getParsed = (item: SearchResult, index: number): ParsedCertificate | null 
 interface FilesTableProps {
   results: SearchResult[];
   searchTerm: string;
+  totalCount?: number;
+  hasMoreExternal?: boolean;
+  loadingMore?: boolean;
+  onLoadMore?: () => void;
   hasActiveFilters?: boolean;
   onResetFilters?: () => void;
   onSelectQualification?: (record: CertificateRecord) => void;
 }
 
 export const FilesTable: FC<FilesTableProps> = memo(
-  ({ results, searchTerm, hasActiveFilters = false, onResetFilters, onSelectQualification }) => {
+  ({
+    results,
+    searchTerm,
+    totalCount,
+    hasMoreExternal,
+    loadingMore = false,
+    onLoadMore,
+    hasActiveFilters = false,
+    onResetFilters,
+    onSelectQualification,
+  }) => {
     const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
+    const isExternalPagination = typeof onLoadMore === 'function';
+    const effectiveTotal = totalCount ?? results.length;
+
     const { items, hasMore } = useMemo(() => {
+      const limit = isExternalPagination ? results.length : visibleCount;
       const collected: ParsedCertificate[] = [];
       let cursor = 0;
-      while (cursor < results.length && collected.length < visibleCount) {
+      while (cursor < results.length && collected.length < limit) {
         const parsed = getParsed(results[cursor], cursor);
         if (parsed) collected.push(parsed);
         cursor++;
       }
-      return { items: collected, hasMore: cursor < results.length };
-    }, [results, visibleCount]);
+      return {
+        items: collected,
+        hasMore: isExternalPagination ? Boolean(hasMoreExternal) : cursor < results.length,
+      };
+    }, [results, visibleCount, isExternalPagination, hasMoreExternal]);
 
     const handleShowMore = useCallback(() => {
+      if (isExternalPagination && onLoadMore) {
+        onLoadMore();
+        return;
+      }
       setVisibleCount((count) => count + PAGE_SIZE);
-    }, []);
+    }, [isExternalPagination, onLoadMore]);
 
     if (items.length === 0) {
       return (
@@ -460,7 +485,7 @@ export const FilesTable: FC<FilesTableProps> = memo(
         <div className="px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-slate-50 border-b border-slate-200">
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-xs uppercase text-[#002b5c] font-bold tracking-wider">
-              Знайдено записів ({results.length})
+              Знайдено записів ({effectiveTotal})
             </span>
             {hasActiveFilters && onResetFilters && (
               <button
@@ -473,9 +498,9 @@ export const FilesTable: FC<FilesTableProps> = memo(
             )}
           </div>
 
-          {results.length > items.length && (
+          {effectiveTotal > items.length && (
             <span className="text-xs font-medium text-slate-500">
-              Показано {items.length} з {results.length}
+              Показано {items.length} з {effectiveTotal}
             </span>
           )}
         </div>
@@ -493,10 +518,11 @@ export const FilesTable: FC<FilesTableProps> = memo(
           {hasMore && (
             <button
               type="button"
+              disabled={loadingMore}
               onClick={handleShowMore}
-              className="self-center mt-2 px-6 py-2.5 rounded-lg border border-slate-300 bg-white text-[#002b5c] text-sm font-semibold hover:bg-[#002b5c] hover:text-white hover:border-[#002b5c] focus:outline-none focus:ring-4 focus:ring-[#002b5c]/15 transition-colors duration-200 cursor-pointer"
+              className="self-center mt-2 px-6 py-2.5 rounded-lg border border-slate-300 bg-white text-[#002b5c] text-sm font-semibold hover:bg-[#002b5c] hover:text-white hover:border-[#002b5c] disabled:opacity-50 focus:outline-none focus:ring-4 focus:ring-[#002b5c]/15 transition-colors duration-200 cursor-pointer"
             >
-              Показати ще
+              {loadingMore ? 'Завантаження...' : 'Показати ще'}
             </button>
           )}
         </div>

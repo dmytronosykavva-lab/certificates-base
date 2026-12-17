@@ -20,6 +20,10 @@ const DOC_TYPE_META = {
     label: 'Подяка',
     title: 'ОФІЦІЙНА ПОДЯКА ФАКУЛЬТЕТУ',
   },
+  other: {
+    label: 'Документ про освіту',
+    title: 'ДОКУМЕНТ ПРО ОСВІТУ',
+  },
 } as const;
 
 export const CertificateDetailModal: FC<CertificateDetailModalProps> = memo(
@@ -44,8 +48,8 @@ export const CertificateDetailModal: FC<CertificateDetailModalProps> = memo(
 
     if (!record) return null;
 
-    const meta = DOC_TYPE_META[record.documentType];
-    const verificationUrl = `${window.location.origin}${window.location.pathname}?cert=${encodeURIComponent(record.id)}`;
+    const meta = DOC_TYPE_META[record.documentType] ?? DOC_TYPE_META.certificate;
+    const verificationUrl = `${window.location.origin}/?cert=${encodeURIComponent(record.id)}`;
 
     const handleCopyLink = async () => {
       try {
@@ -135,9 +139,10 @@ export const CertificateDetailModal: FC<CertificateDetailModalProps> = memo(
                   Реєстраційний номер
                 </span>
                 <span className="block text-sm sm:text-base font-bold text-[#002b5c] break-words">
-                  {record.registrationNumber}
+                  {record.registrationNumber || '—'}
                 </span>
-                {record.rawRegistrationNumber !== record.registrationNumber && (
+                {record.rawRegistrationNumber &&
+                  record.rawRegistrationNumber !== record.registrationNumber && (
                   <span className="block text-xs text-slate-500 mt-0.5 break-words">
                     Оригінал у реєстрі: {record.rawRegistrationNumber}
                   </span>
@@ -164,7 +169,7 @@ export const CertificateDetailModal: FC<CertificateDetailModalProps> = memo(
                   Дата видачі / Період реалізації
                 </span>
                 <span className="block text-sm font-semibold text-slate-900 break-words">
-                  {record.period}
+                  {record.period || record.issueDate || 'Не вказано'}
                 </span>
                 {record.issueDate && record.issueDate !== record.period && (
                   <span className="block text-xs text-slate-500 mt-0.5">
@@ -178,7 +183,7 @@ export const CertificateDetailModal: FC<CertificateDetailModalProps> = memo(
                   Структурний підрозділ
                 </span>
                 <span className="block text-sm font-semibold text-slate-900 break-words">
-                  {record.department}
+                  {record.department || 'ХНУ імені В. Н. Каразіна'}
                 </span>
               </div>
 
@@ -209,7 +214,7 @@ export const CertificateDetailModal: FC<CertificateDetailModalProps> = memo(
                   Посадові особи / Організація-видавець
                 </span>
                 <span className="block text-sm font-medium text-slate-900 break-words">
-                  {record.signedBy}
+                  {record.signedBy || 'ХНУ імені В. Н. Каразіна'}
                 </span>
               </div>
 

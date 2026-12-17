@@ -7,7 +7,7 @@ export interface FileEntry {
   filePath: string;
 }
 
-export type DocumentType = 'certificate' | 'internship' | 'acknowledgement';
+export type DocumentType = 'certificate' | 'internship' | 'acknowledgement' | 'other';
 
 export interface CertificateRecord {
   id: string;
