@@ -148,8 +148,14 @@ export const CertificateDetailModal: FC<CertificateDetailModalProps> = memo(
                 <span className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
                   {record.documentType === 'acknowledgement' ? 'Тип відзнаки' : 'Обсяг навчання'}
                 </span>
-                <span className="block text-sm sm:text-base font-bold text-[#002b5c] break-words">
-                  {record.volumeDisplay}
+                <span
+                  className={`block text-sm sm:text-base break-words ${
+                    record.volumeDisplay
+                      ? 'font-bold text-[#002b5c]'
+                      : 'font-medium text-slate-600'
+                  }`}
+                >
+                  {record.volumeDisplay || 'Не передбачено (оцінювання компетентностей)'}
                 </span>
               </div>
 

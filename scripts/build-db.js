@@ -166,9 +166,18 @@ function buildDatabase() {
     return;
   }
 
+  // Файли, записи з яких вже інтегровано напряму у типізований модуль src/data/qualificationRegistry.ts
+  const structuredRegistryFiles = new Set([
+    'ФІМ Реєстр_виданих_документів_01_26.xlsx',
+    'Реєстр_виданих_документів_РБЕКС.xlsx',
+  ]);
+
   const files = fs.readdirSync(programsDir);
   const excelFiles = files.filter(
-    (file) => (file.endsWith('.xlsx') || file.endsWith('.xls')) && !file.startsWith('~$')
+    (file) =>
+      (file.endsWith('.xlsx') || file.endsWith('.xls')) &&
+      !file.startsWith('~$') &&
+      !structuredRegistryFiles.has(file)
   );
 
   console.log(`Знайдено Excel-файлів: ${excelFiles.length}`);

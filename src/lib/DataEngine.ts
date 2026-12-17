@@ -25,7 +25,9 @@ const buildQualificationIndex = (): IndexedQualification[] =>
   QUALIFICATION_REGISTRY.map((record) => {
     const virtualFile: FileEntry = {
       id: `registry-${record.facultyGroup}`,
-      fileName: 'Реєстр_виданих_документів_РБЕКС.xlsx',
+      fileName: record.id.startsWith('qual-fim-')
+        ? 'ФІМ Реєстр_виданих_документів_01_26.xlsx'
+        : 'Реєстр_виданих_документів_РБЕКС.xlsx',
       title: record.programTitle,
       year: record.year,
       date: record.period,
