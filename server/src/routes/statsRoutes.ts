@@ -50,9 +50,8 @@ statsRoutes.get('/', (_req, res) => {
          SELECT COUNT(*) AS cnt
          FROM certificates
          WHERE deleted_at IS NULL
-           AND registration_number != ''
-           AND u_lower(registration_number) NOT IN ('подяка', 'б/н', '-', '—')
-         GROUP BY u_lower(registration_number), u_lower(full_name)
+           AND dup_key != ''
+         GROUP BY dup_key
          HAVING COUNT(*) > 1
        )`
     )

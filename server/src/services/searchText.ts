@@ -5,6 +5,17 @@ export function cleanText(value: unknown): string {
   return String(value).replace(/\u00A0/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
+const GENERIC_REG_NUMBERS = new Set(['подяка', 'б/н', '-', '—']);
+
+export function buildDupKey(registrationNumber: string, fullName: string): string {
+  const reg = cleanText(registrationNumber).toLocaleLowerCase('uk-UA');
+  const name = cleanText(fullName).toLocaleLowerCase('uk-UA');
+  if (!reg || !name || GENERIC_REG_NUMBERS.has(reg)) {
+    return '';
+  }
+  return `${reg}|${name}`;
+}
+
 export function buildSearchText(input: {
   fullName?: string;
   registrationNumber?: string;

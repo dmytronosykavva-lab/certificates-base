@@ -129,8 +129,15 @@ export const FilesSection: FC<FilesSectionProps> = ({
         </div>
 
         {errorMsg && (
-          <div className="m-4 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
-            {errorMsg}
+          <div className="m-4 rounded-lg bg-red-50 border border-red-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-sm text-red-700">
+            <span>{errorMsg}</span>
+            <button
+              type="button"
+              onClick={() => void loadBatches()}
+              className="px-3 py-1.5 rounded-lg bg-white border border-red-300 text-red-700 hover:bg-red-100 text-xs font-semibold cursor-pointer"
+            >
+              Повторити
+            </button>
           </div>
         )}
 

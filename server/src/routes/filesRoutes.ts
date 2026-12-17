@@ -7,7 +7,7 @@ import { HttpError } from '../middleware/errorHandler.js';
 import { logAudit } from '../services/auditService.js';
 import { buildCertificatesWorkbookBuffer } from '../services/excelExporter.js';
 import { isValidExcelBuffer, parseExcelBuffer } from '../services/excelParser.js';
-import { buildSearchText, cleanText, getParam } from '../services/searchText.js';
+import { buildDupKey, buildSearchText, cleanText, getParam } from '../services/searchText.js';
 import type {
   CertificateRow,
   DocumentType,
@@ -195,14 +195,14 @@ filesRoutes.post('/commit', (req, res) => {
         program_title, department, faculty_group, target_audience,
         hours, ects, volume_display, delivery_form,
         issue_date, period, year, signed_by, notes,
-        status, search_text, created_at, updated_at, deleted_at
+        status, search_text, dup_key, created_at, updated_at, deleted_at
       ) VALUES (
         ?, ?, 'excel', ?,
         ?, ?, ?,
         ?, ?, ?, ?,
         ?, ?, ?, ?,
         ?, ?, ?, ?, ?,
-        ?, ?, ?, ?, NULL
+        ?, ?, ?, ?, ?, NULL
       )
     `);
 
@@ -257,6 +257,8 @@ filesRoutes.post('/commit', (req, res) => {
         documentType: docType,
       });
 
+      const dupKey = buildDupKey(registrationNumber, fullName);
+
       insertStmt.run(
         id,
         newBatchId,
@@ -279,6 +281,7 @@ filesRoutes.post('/commit', (req, res) => {
         notes,
         batchStatus,
         searchText,
+        dupKey,
         now,
         now
       );

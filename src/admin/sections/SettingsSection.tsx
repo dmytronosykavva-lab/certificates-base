@@ -205,8 +205,15 @@ export const SettingsSection: FC<SettingsSectionProps> = ({ adminRole }) => {
                   </div>
                 </>
               ) : (
-                <div className="rounded-lg bg-red-50 border border-red-200 px-3.5 py-2.5 text-sm text-red-700">
-                  Не вдалося отримати відповідь від /api/health.
+                <div className="rounded-lg bg-red-50 border border-red-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3 text-sm text-red-700">
+                  <span>Не вдалося отримати відповідь від /api/health.</span>
+                  <button
+                    type="button"
+                    onClick={handleRefreshHealth}
+                    className="px-3 py-1 rounded-lg bg-white border border-red-300 text-red-700 hover:bg-red-100 text-xs font-semibold cursor-pointer"
+                  >
+                    Повторити
+                  </button>
                 </div>
               )}
             </div>

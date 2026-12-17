@@ -2,9 +2,61 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { config } from '../config.js';
+import { buildDupKey } from '../services/searchText.js';
 import { SCHEMA_SQL } from './schema.js';
 
 let dbInstance: DatabaseSync | null = null;
+
+function ensureDupKeyColumnAndIndex(db: DatabaseSync): void {
+  const cols = db.prepare('PRAGMA table_info(certificates)').all() as unknown as Array<{
+    name: string;
+  }>;
+  const hasDupKey = cols.some((c) => c.name === 'dup_key');
+  if (!hasDupKey) {
+    db.exec("ALTER TABLE certificates ADD COLUMN dup_key TEXT NOT NULL DEFAULT ''");
+  }
+
+  db.exec('CREATE INDEX IF NOT EXISTS idx_certificates_dup_key ON certificates(dup_key);');
+
+  // Backfill dup_key once for migrated rows that do not yet have it computed
+  const missingRow = db
+    .prepare(
+      `SELECT COUNT(*) AS cnt FROM certificates
+       WHERE dup_key = ''
+         AND registration_number != ''
+         AND full_name != ''
+         AND u_lower(registration_number) NOT IN ('подяка', 'б/н', '-', '—')`
+    )
+    .get() as unknown as { cnt: number };
+
+  if (missingRow.cnt > 0) {
+    const rows = db
+      .prepare(
+        `SELECT id, registration_number, full_name FROM certificates
+         WHERE dup_key = '' AND registration_number != '' AND full_name != ''`
+      )
+      .all() as unknown as Array<{
+      id: string;
+      registration_number: string;
+      full_name: string;
+    }>;
+
+    const updateStmt = db.prepare('UPDATE certificates SET dup_key = ? WHERE id = ?');
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      for (const row of rows) {
+        const key = buildDupKey(row.registration_number, row.full_name);
+        if (key) {
+          updateStmt.run(key, row.id);
+        }
+      }
+      db.exec('COMMIT');
+    } catch (err) {
+      db.exec('ROLLBACK');
+      throw err;
+    }
+  }
+}
 
 function initializeDatabase(dbPath: string): DatabaseSync {
   fs.mkdirSync(path.dirname(dbPath), { recursive: true });
@@ -26,6 +78,7 @@ function initializeDatabase(dbPath: string): DatabaseSync {
   );
 
   db.exec(SCHEMA_SQL);
+  ensureDupKeyColumnAndIndex(db);
   return db;
 }
 

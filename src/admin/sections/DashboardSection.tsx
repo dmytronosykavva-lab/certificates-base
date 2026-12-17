@@ -79,8 +79,15 @@ export const DashboardSection: FC<DashboardSectionProps> = ({
 
   if (errorMsg && !stats) {
     return (
-      <div className="rounded-xl bg-red-50 border border-red-200 p-6 text-sm text-red-700">
-        {errorMsg}
+      <div className="rounded-xl bg-red-50 border border-red-200 p-6 flex flex-wrap items-center justify-between gap-4 text-sm text-red-700">
+        <span>{errorMsg}</span>
+        <button
+          type="button"
+          onClick={handleRefresh}
+          className="px-4 py-2 rounded-lg bg-white border border-red-300 text-red-700 hover:bg-red-100 text-xs font-semibold cursor-pointer"
+        >
+          Повторити
+        </button>
       </div>
     );
   }

@@ -29,10 +29,14 @@ interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   body?: unknown;
   signal?: AbortSignal;
+  timeoutMs?: number;
 }
 
+const DEFAULT_TIMEOUT_MS = 10_000;
+const UPLOAD_TIMEOUT_MS = 30_000;
+
 async function adminFetch<T>(url: string, options: RequestOptions = {}): Promise<T> {
-  const { method = 'GET', body, signal } = options;
+  const { method = 'GET', body, signal: externalSignal, timeoutMs = DEFAULT_TIMEOUT_MS } = options;
   const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
 
   const headers: Record<string, string> = {
@@ -41,6 +45,22 @@ async function adminFetch<T>(url: string, options: RequestOptions = {}): Promise
   if (body !== undefined && !isFormData) {
     headers['Content-Type'] = 'application/json';
   }
+
+  const controller = new AbortController();
+  let timedOut = false;
+
+  const onExternalAbort = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      throw new DOMException('Aborted', 'AbortError');
+    }
+    externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+  }
+
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
 
   let res: Response;
   try {
@@ -54,9 +74,15 @@ async function adminFetch<T>(url: string, options: RequestOptions = {}): Promise
           : isFormData
             ? (body as FormData)
             : JSON.stringify(body),
-      signal,
+      signal: controller.signal,
     });
   } catch (err) {
+    if (timedOut) {
+      throw new AdminApiError(
+        408,
+        'Час очікування відповіді від сервера вичерпано (таймаут). Перевірте стан API та натисніть «Повторити».'
+      );
+    }
     if (err instanceof DOMException && err.name === 'AbortError') {
       throw err;
     }
@@ -64,6 +90,11 @@ async function adminFetch<T>(url: string, options: RequestOptions = {}): Promise
       0,
       'Сервер API недоступний. Перевірте, чи запущений бекенд (або використовується статичний хостинг).'
     );
+  } finally {
+    clearTimeout(timer);
+    if (externalSignal) {
+      externalSignal.removeEventListener('abort', onExternalAbort);
+    }
   }
 
   const contentType = (res.headers.get('content-type') || '').toLowerCase();
@@ -245,6 +276,7 @@ export function previewExcelFile(
   return adminFetch<ExcelPreviewResponse>('/api/admin/files/preview', {
     method: 'POST',
     body: form,
+    timeoutMs: UPLOAD_TIMEOUT_MS,
   });
 }
 
@@ -259,6 +291,7 @@ export function commitExcelImport(payload: {
   return adminFetch('/api/admin/files/commit', {
     method: 'POST',
     body: payload,
+    timeoutMs: UPLOAD_TIMEOUT_MS,
   });
 }
 

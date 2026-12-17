@@ -26,12 +26,27 @@ export interface PublicSearchParams {
   limit?: number;
 }
 
-async function fetchJsonSafe<T>(url: string, signal?: AbortSignal): Promise<T | null> {
+const PUBLIC_API_TIMEOUT_MS = 3000;
+
+async function fetchJsonSafe<T>(
+  url: string,
+  externalSignal?: AbortSignal,
+  timeoutMs = PUBLIC_API_TIMEOUT_MS
+): Promise<T | null> {
+  const controller = new AbortController();
+  const onExternalAbort = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) return null;
+    externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+  }
+
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
   try {
     const res = await fetch(url, {
       method: 'GET',
       headers: { Accept: 'application/json' },
-      signal,
+      signal: controller.signal,
     });
     if (!res.ok) return null;
 
@@ -43,6 +58,11 @@ async function fetchJsonSafe<T>(url: string, signal?: AbortSignal): Promise<T | 
     return (await res.json()) as T;
   } catch {
     return null;
+  } finally {
+    clearTimeout(timer);
+    if (externalSignal) {
+      externalSignal.removeEventListener('abort', onExternalAbort);
+    }
   }
 }
 

@@ -196,6 +196,14 @@ authRoutes.post('/change-password', requireAuth, (req, res) => {
   const newHash = hashPassword(newPassword);
   db.prepare('UPDATE admins SET password_hash = ? WHERE id = ?').run(newHash, req.admin!.id);
 
+  // Refresh signed session cookie after password change
+  const refreshedToken = signSessionToken({
+    id: req.admin!.id,
+    username: req.admin!.username,
+    role: req.admin!.role,
+  });
+  setSessionCookie(res, refreshedToken);
+
   logAudit({
     action: 'password_change',
     entityType: 'admin',

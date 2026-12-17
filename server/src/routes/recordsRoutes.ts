@@ -4,6 +4,7 @@ import { getDb, nowIso, toPlainObject, withTransaction } from '../db/database.js
 import { requireAuth } from '../middleware/auth.js';
 import { logAudit } from '../services/auditService.js';
 import {
+  buildDupKey,
   buildSearchText,
   cleanText,
   escapeLike,
@@ -63,14 +64,11 @@ export function buildAdminRecordsFilter(query: Record<string, unknown>): {
   }
   if (duplicatesOnly && !trash) {
     clauses.push(`
-      EXISTS (
-        SELECT 1 FROM certificates d2
-        WHERE d2.deleted_at IS NULL
-          AND d2.id != certificates.id
-          AND d2.registration_number != ''
-          AND u_lower(d2.registration_number) NOT IN ('подяка', 'б/н', '-', '—')
-          AND u_lower(d2.registration_number) = u_lower(certificates.registration_number)
-          AND u_lower(d2.full_name) = u_lower(certificates.full_name)
+      dup_key != '' AND dup_key IN (
+        SELECT dup_key FROM certificates
+        WHERE deleted_at IS NULL AND dup_key != ''
+        GROUP BY dup_key
+        HAVING COUNT(*) > 1
       )
     `);
   }
@@ -101,31 +99,45 @@ recordsRoutes.get('/', (req, res) => {
 
   const rows = db
     .prepare(
-      `SELECT *,
-        CASE WHEN deleted_at IS NULL
-          AND registration_number != ''
-          AND u_lower(registration_number) NOT IN ('подяка', 'б/н', '-', '—')
-          AND EXISTS (
-            SELECT 1 FROM certificates d2
-            WHERE d2.deleted_at IS NULL
-              AND d2.id != certificates.id
-              AND u_lower(d2.registration_number) = u_lower(certificates.registration_number)
-              AND u_lower(d2.full_name) = u_lower(certificates.full_name)
-          ) THEN 1 ELSE 0 END AS is_duplicate
+      `SELECT *
        FROM certificates
        WHERE ${whereSql}
        ORDER BY updated_at DESC, full_name ASC
        LIMIT ? OFFSET ?`
     )
-    .all(...params, limitNum, offset) as unknown as Array<
-    CertificateRow & { is_duplicate: number }
-  >;
+    .all(...params, limitNum, offset) as unknown as CertificateRow[];
+
+  const plainRows = rows.map((r) => toPlainObject(r));
+
+  // Indexed O(k) duplicate check ONLY for the <= limitNum rows on this page
+  const pageDupKeys = Array.from(
+    new Set(
+      plainRows
+        .filter((r) => r.deleted_at === null && r.dup_key && r.dup_key.length > 0)
+        .map((r) => r.dup_key as string)
+    )
+  );
+
+  const duplicateKeySet = new Set<string>();
+  if (pageDupKeys.length > 0) {
+    const placeholders = pageDupKeys.map(() => '?').join(', ');
+    const dupRows = db
+      .prepare(
+        `SELECT dup_key FROM certificates
+         WHERE deleted_at IS NULL AND dup_key IN (${placeholders})
+         GROUP BY dup_key
+         HAVING COUNT(*) > 1`
+      )
+      .all(...pageDupKeys) as unknown as Array<{ dup_key: string }>;
+    for (const d of dupRows) {
+      duplicateKeySet.add(toPlainObject(d).dup_key);
+    }
+  }
 
   res.json({
-    items: rows.map((r) => {
-      const plain = toPlainObject(r);
-      return toAdminDto(plain, plain.is_duplicate === 1);
-    }),
+    items: plainRows.map((plain) =>
+      toAdminDto(plain, Boolean(plain.dup_key && duplicateKeySet.has(plain.dup_key)))
+    ),
     pagination: {
       page: pageNum,
       limit: limitNum,
@@ -214,6 +226,7 @@ recordsRoutes.post('/', (req, res) => {
     documentType,
   });
 
+  const dupKey = buildDupKey(registrationNumber, fullName);
   const db = getDb();
   db.prepare(
     `INSERT INTO certificates (
@@ -222,14 +235,14 @@ recordsRoutes.post('/', (req, res) => {
       program_title, department, faculty_group, target_audience,
       hours, ects, volume_display, delivery_form,
       issue_date, period, year, signed_by, notes,
-      status, search_text, created_at, updated_at, deleted_at
+      status, search_text, dup_key, created_at, updated_at, deleted_at
     ) VALUES (
       ?, NULL, 'manual', ?,
       ?, ?, ?,
       ?, ?, ?, ?,
       ?, ?, ?, ?,
       ?, ?, ?, ?, ?,
-      ?, ?, ?, ?, NULL
+      ?, ?, ?, ?, ?, NULL
     )`
   ).run(
     id,
@@ -252,6 +265,7 @@ recordsRoutes.post('/', (req, res) => {
     notes,
     status,
     searchText,
+    dupKey,
     now,
     now
   );
@@ -369,13 +383,15 @@ recordsRoutes.patch('/:id', (req, res) => {
     documentType,
   });
 
+  const dupKey = buildDupKey(registrationNumber, fullName);
+
   db.prepare(
     `UPDATE certificates
      SET document_type = ?, registration_number = ?, raw_registration_number = ?,
          full_name = ?, program_title = ?, department = ?, faculty_group = ?,
          target_audience = ?, hours = ?, ects = ?, volume_display = ?,
          delivery_form = ?, issue_date = ?, period = ?, year = ?,
-         signed_by = ?, notes = ?, status = ?, search_text = ?, updated_at = ?
+         signed_by = ?, notes = ?, status = ?, search_text = ?, dup_key = ?, updated_at = ?
      WHERE id = ?`
   ).run(
     documentType,
@@ -397,6 +413,7 @@ recordsRoutes.patch('/:id', (req, res) => {
     notes,
     status,
     searchText,
+    dupKey,
     now,
     id
   );

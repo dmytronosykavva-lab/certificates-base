@@ -70,6 +70,7 @@ const corsOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
   .filter(Boolean);
 
 export const config = {
+  host: (process.env.HOST || '').trim() || (isProduction ? '0.0.0.0' : '127.0.0.1'),
   port: parsePort(process.env.PORT, 3001),
   nodeEnv,
   isProduction,

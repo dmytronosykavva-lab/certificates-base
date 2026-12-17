@@ -39,6 +39,7 @@ export const PublicRegistry: FC = () => {
   const [apiHasMore, setApiHasMore] = useState(false);
   const [apiSearching, setApiSearching] = useState(false);
   const [apiLoadingMore, setApiLoadingMore] = useState(false);
+  const initialApiLoadedRef = useRef(false);
 
   // Shared filter state
   const [query, setQuery] = useState('');
@@ -91,17 +92,26 @@ export const PublicRegistry: FC = () => {
     }
   }, []);
 
-  // Probe server API first, seamlessly fall back to static JSON/Excel on Vercel
+  // Probe server API first (3s timeout), load initial 30 records + filters immediately,
+  // or silently fall back to static JSON/Excel on Vercel
   useEffect(() => {
     const controller = new AbortController();
 
     const init = async () => {
-      const probe = await fetchPublicCertificates({ page: 1, limit: 1 }, controller.signal);
+      const probe = await fetchPublicCertificates(
+        { page: 1, limit: API_PAGE_LIMIT },
+        controller.signal
+      );
       if (controller.signal.aborted) return;
 
       if (probe && probe.meta) {
+        initialApiLoadedRef.current = true;
         setDataSource('api');
         setApiMeta(probe.meta);
+        setApiResults(probe.items.map(certificateToSearchResult));
+        setApiTotal(probe.pagination.total);
+        setApiPage(1);
+        setApiHasMore(probe.pagination.page < probe.pagination.totalPages);
         setLoading(false);
       } else {
         await startStaticFallback();
@@ -136,12 +146,17 @@ export const PublicRegistry: FC = () => {
 
   const shouldShowResults =
     dataSource === 'api'
-      ? hasActiveFilters
+      ? true
       : query !== '' || selectedDepartment !== '';
 
   // Execute API search when filters change in API mode
   useEffect(() => {
-    if (dataSource !== 'api' || !shouldShowResults) return;
+    if (dataSource !== 'api') return;
+
+    if (initialApiLoadedRef.current && !hasActiveFilters) {
+      initialApiLoadedRef.current = false;
+      return;
+    }
 
     const controller = new AbortController();
 
@@ -175,7 +190,7 @@ export const PublicRegistry: FC = () => {
     return () => controller.abort();
   }, [
     dataSource,
-    shouldShowResults,
+    hasActiveFilters,
     query,
     selectedYear,
     selectedDate,

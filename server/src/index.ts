@@ -6,10 +6,18 @@ import { closeDb, getDb } from './db/database.js';
 getDb();
 
 const app = createApp();
-const server = app.listen(config.port, () => {
+const server = app.listen(config.port, config.host, () => {
   console.log(
-    `[karazin-registry-api] Listening on http://127.0.0.1:${config.port} (env=${config.nodeEnv}, db=${config.dbPath})`
+    `[karazin-registry-api] Listening on http://${config.host}:${config.port} (env=${config.nodeEnv}, db=${config.dbPath})`
   );
+});
+
+process.on('unhandledRejection', (reason) => {
+  console.error('[karazin-registry-api] Unhandled promise rejection:', reason);
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('[karazin-registry-api] Uncaught exception:', err);
 });
 
 let isShuttingDown = false;

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { PROJECT_ROOT } from '../src/config.js';
 import { closeDb, getDb, nowIso, toPlainObject, withTransaction } from '../src/db/database.js';
 import { parseExcelBuffer } from '../src/services/excelParser.js';
-import { buildSearchText, cleanText } from '../src/services/searchText.js';
+import { buildDupKey, buildSearchText, cleanText } from '../src/services/searchText.js';
 import type { DocumentType } from '../src/types.js';
 
 interface LegacyStructuredRecord {
@@ -104,14 +104,14 @@ function runMigration(): void {
       program_title, department, faculty_group, target_audience,
       hours, ects, volume_display, delivery_form,
       issue_date, period, year, signed_by, notes,
-      status, search_text, created_at, updated_at, deleted_at
+      status, search_text, dup_key, created_at, updated_at, deleted_at
     ) VALUES (
       ?, ?, ?, ?,
       ?, ?, ?,
       ?, ?, ?, ?,
       ?, ?, ?, ?,
       ?, ?, ?, ?, ?,
-      'published', ?, ?, ?, NULL
+      'published', ?, ?, ?, ?, NULL
     )
   `);
 
@@ -188,6 +188,7 @@ function runMigration(): void {
         cleanText(rec.signedBy),
         cleanText(rec.notes ?? ''),
         searchText,
+        buildDupKey(rec.registrationNumber, rec.fullName),
         now,
         now
       );
@@ -290,6 +291,7 @@ function runMigration(): void {
           row.signedBy,
           row.notes,
           searchText,
+          buildDupKey(row.registrationNumber, row.fullName),
           now,
           now
         );

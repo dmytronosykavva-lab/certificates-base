@@ -88,6 +88,7 @@ export interface CertificateRow {
   notes: string;
   status: PublishStatus;
   search_text: string;
+  dup_key?: string;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
