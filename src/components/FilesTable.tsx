@@ -52,6 +52,12 @@ const cleanValue = (val: unknown): string => {
   return str;
 };
 
+const stripNotesPrefix = (val: string): string => {
+  const cleaned = cleanValue(val);
+  if (!cleaned) return '';
+  return cleaned.replace(/^(?:примітк[аи]\s*:\s*)+/i, '').trim();
+};
+
 const parseCertificateRow = (item: SearchResult, index: number): ParsedCertificate | null => {
   // 1. Запис із типізованого реєстру РБЕКС (154 записи)
   if (item.qualificationRecord) {
@@ -85,7 +91,7 @@ const parseCertificateRow = (item: SearchResult, index: number): ParsedCertifica
       topic: '',
       documentNumber: rec.registrationNumber,
       signatory: rec.signedBy,
-      notes: rec.notes ?? '',
+      notes: stripNotesPrefix(rec.notes ?? ''),
       extraFields,
       hasDetails: true,
     };
@@ -388,7 +394,9 @@ const CertificateCard: FC<CertificateCardProps> = memo(
           {item.notes && (
             <div className={`${fieldBoxClass} md:col-span-2`}>
               <span className={labelClass}>Примітки:</span>
-              <span className={valueClass}>{highlightText(item.notes, searchTerm)}</span>
+              <span className={valueClass}>
+                {highlightText(stripNotesPrefix(item.notes), searchTerm)}
+              </span>
             </div>
           )}
         </div>

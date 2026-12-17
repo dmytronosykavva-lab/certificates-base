@@ -99,7 +99,10 @@ export const FilesSection: FC<FilesSectionProps> = ({
         </p>
       </div>
 
-      <ExcelImportPanel onImported={() => void loadBatches()} />
+      <ExcelImportPanel
+        onImported={() => void loadBatches()}
+        onViewBatchRecords={onViewBatchRecords}
+      />
 
       <div className="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
         <div className="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -141,16 +144,16 @@ export const FilesSection: FC<FilesSectionProps> = ({
           </div>
         )}
 
-        <div className="overflow-x-auto">
-          <table className="min-w-full text-xs sm:text-sm divide-y divide-slate-200">
+        <div className="w-full overflow-x-auto">
+          <table className="w-full text-xs sm:text-sm divide-y divide-slate-200">
             <thead className="bg-slate-50/70 text-xs uppercase text-slate-500">
               <tr>
-                <th className="p-3.5 text-left font-semibold">Файл / Підрозділ</th>
-                <th className="p-3.5 text-left font-semibold">Рік</th>
-                <th className="p-3.5 text-left font-semibold">Записів</th>
-                <th className="p-3.5 text-left font-semibold">Завантажено</th>
-                <th className="p-3.5 text-left font-semibold">Статус</th>
-                <th className="p-3.5 text-right font-semibold">Дії</th>
+                <th className="p-3 text-left font-semibold">Файл / Підрозділ</th>
+                <th className="p-3 text-left font-semibold whitespace-nowrap">Рік</th>
+                <th className="p-3 text-left font-semibold whitespace-nowrap">Записів</th>
+                <th className="p-3 text-left font-semibold whitespace-nowrap">Завантажено</th>
+                <th className="p-3 text-left font-semibold whitespace-nowrap">Статус</th>
+                <th className="p-3 text-right font-semibold min-w-[230px]">Дії</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -169,33 +172,33 @@ export const FilesSection: FC<FilesSectionProps> = ({
               ) : (
                 batches.map((b) => (
                   <tr key={b.id} className="hover:bg-slate-50 align-top">
-                    <td className="p-3.5 max-w-md">
+                    <td className="p-3 max-w-xs lg:max-w-sm">
                       <div className="font-semibold text-slate-900 break-words">
                         #{b.id} • {b.original_filename}
                       </div>
                       {b.department && (
-                        <div className="text-xs text-slate-600 mt-0.5">{b.department}</div>
+                        <div className="text-xs text-slate-600 mt-0.5 break-words">{b.department}</div>
                       )}
                       {b.notes && (
-                        <div className="text-[11px] text-slate-500 mt-0.5">{b.notes}</div>
+                        <div className="text-[11px] text-slate-500 mt-0.5 break-words">{b.notes}</div>
                       )}
                     </td>
-                    <td className="p-3.5 whitespace-nowrap text-slate-700">
+                    <td className="p-3 whitespace-nowrap text-slate-700">
                       {b.year || '—'}
                     </td>
-                    <td className="p-3.5 whitespace-nowrap">
+                    <td className="p-3 whitespace-nowrap">
                       <span className="font-semibold text-[#002b5c]">
                         {b.active_records_count ?? b.records_count}
                       </span>
                       <span className="text-xs text-slate-400"> / {b.records_count}</span>
                     </td>
-                    <td className="p-3.5 whitespace-nowrap text-xs text-slate-600">
+                    <td className="p-3 whitespace-nowrap text-xs text-slate-600">
                       <div>{new Date(b.created_at).toLocaleString('uk-UA')}</div>
                       <div className="text-slate-400 mt-0.5">
                         {b.uploaded_by_username ? `@${b.uploaded_by_username}` : 'міграція'}
                       </div>
                     </td>
-                    <td className="p-3.5 whitespace-nowrap">
+                    <td className="p-3 whitespace-nowrap">
                       <span
                         className={`inline-flex px-2 py-0.5 rounded border text-xs font-medium ${
                           b.status === 'published'
@@ -208,43 +211,45 @@ export const FilesSection: FC<FilesSectionProps> = ({
                         {STATUS_LABELS[b.status]}
                       </span>
                     </td>
-                    <td className="p-3.5 text-right whitespace-nowrap space-x-2">
-                      <button
-                        type="button"
-                        onClick={() => onViewBatchRecords(b.id)}
-                        className="text-xs font-semibold text-[#002b5c] hover:underline cursor-pointer"
-                      >
-                        Записи файлу
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setEditingBatch(b)}
-                        className="text-xs font-medium text-slate-700 hover:text-[#002b5c] hover:underline cursor-pointer"
-                      >
-                        Редагувати
-                      </button>
-                      <a
-                        href={getBatchExportUrl(b.id)}
-                        className="text-xs font-medium text-slate-700 hover:text-[#002b5c] hover:underline"
-                      >
-                        .xlsx
-                      </a>
-                      <button
-                        type="button"
-                        onClick={() => setDeleteTarget({ batch: b, permanent: false })}
-                        className="text-xs font-medium text-red-600 hover:underline cursor-pointer"
-                      >
-                        Відкотити
-                      </button>
-                      {adminRole === 'superadmin' && (
+                    <td className="p-3 text-right">
+                      <div className="flex flex-wrap items-center justify-end gap-1.5">
                         <button
                           type="button"
-                          onClick={() => setDeleteTarget({ batch: b, permanent: true })}
-                          className="text-xs font-semibold text-red-700 hover:underline cursor-pointer"
+                          onClick={() => onViewBatchRecords(b.id)}
+                          className="px-2 py-1 rounded border border-[#002b5c]/25 bg-[#002b5c]/[0.06] text-xs font-semibold text-[#002b5c] hover:bg-[#002b5c] hover:text-white transition-colors cursor-pointer"
                         >
-                          Видалити назавжди
+                          Записи файлу
                         </button>
-                      )}
+                        <button
+                          type="button"
+                          onClick={() => setEditingBatch(b)}
+                          className="px-2 py-1 rounded border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:border-[#002b5c]/40 hover:text-[#002b5c] transition-colors cursor-pointer"
+                        >
+                          Редагувати
+                        </button>
+                        <a
+                          href={getBatchExportUrl(b.id)}
+                          className="px-2 py-1 rounded border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:border-[#002b5c]/40 hover:text-[#002b5c] transition-colors"
+                        >
+                          .xlsx
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget({ batch: b, permanent: false })}
+                          className="px-2 py-1 rounded border border-red-200 bg-red-50/70 text-xs font-medium text-red-600 hover:bg-red-600 hover:text-white transition-colors cursor-pointer"
+                        >
+                          Відкотити
+                        </button>
+                        {adminRole === 'superadmin' && (
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget({ batch: b, permanent: true })}
+                            className="px-2 py-1 rounded border border-red-300 bg-white text-xs font-semibold text-red-600 hover:bg-red-600 hover:text-white transition-colors cursor-pointer"
+                          >
+                            Видалити назавжди
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))

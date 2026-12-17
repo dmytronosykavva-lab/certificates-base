@@ -157,7 +157,7 @@ export const AdminLayout: FC<AdminLayoutProps> = ({
 
           <div className="p-4 border-t border-slate-200">
             <a
-              href="/"
+              href={`${window.location.origin}/`}
               target="_blank"
               rel="noopener noreferrer"
               className="block w-full text-center px-3 py-2 rounded-lg border border-slate-300 text-xs font-medium text-slate-700 hover:border-[#002b5c] hover:text-[#002b5c] transition-colors"

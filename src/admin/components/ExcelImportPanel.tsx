@@ -6,6 +6,7 @@ import type { ExcelPreviewResponse, ParsedPreviewRow, PublishStatus } from '../t
 
 interface ExcelImportPanelProps {
   onImported: () => void;
+  onViewBatchRecords?: (batchId: number) => void;
 }
 
 interface EditablePreviewItem {
@@ -13,7 +14,10 @@ interface EditablePreviewItem {
   included: boolean;
 }
 
-export const ExcelImportPanel: FC<ExcelImportPanelProps> = ({ onImported }) => {
+export const ExcelImportPanel: FC<ExcelImportPanelProps> = ({
+  onImported,
+  onViewBatchRecords,
+}) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [dragOver, setDragOver] = useState(false);
 
@@ -25,7 +29,10 @@ export const ExcelImportPanel: FC<ExcelImportPanelProps> = ({ onImported }) => {
   const [previewLoading, setPreviewLoading] = useState(false);
   const [commitLoading, setCommitLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [successInfo, setSuccessInfo] = useState<{
+    message: string;
+    batchId: number;
+  } | null>(null);
 
   const [previewMeta, setPreviewMeta] = useState<ExcelPreviewResponse | null>(null);
   const [batchDept, setBatchDept] = useState('');
@@ -34,7 +41,7 @@ export const ExcelImportPanel: FC<ExcelImportPanelProps> = ({ onImported }) => {
 
   const handleFileSelected = async (file: File) => {
     setErrorMsg(null);
-    setSuccessMsg(null);
+    setSuccessInfo(null);
 
     if (!/\.(xlsx|xls)$/i.test(file.name)) {
       setErrorMsg('Оберіть файл формату .xlsx або .xls.');
@@ -143,9 +150,10 @@ export const ExcelImportPanel: FC<ExcelImportPanelProps> = ({ onImported }) => {
       setPreviewMeta(null);
       setEditableItems([]);
       setBatchNotes('');
-      setSuccessMsg(
-        `Успішно імпортовано ${res.recordsImported} записів із файлу «${res.batch.original_filename}» (Пакет #${res.batch.id}).`
-      );
+      setSuccessInfo({
+        batchId: res.batch.id,
+        message: `Успішно імпортовано ${res.recordsImported} записів із файлу «${res.batch.original_filename}» (Пакет #${res.batch.id}).`,
+      });
       onImported();
     } catch (err) {
       setErrorMsg(
@@ -184,9 +192,28 @@ export const ExcelImportPanel: FC<ExcelImportPanelProps> = ({ onImported }) => {
           </div>
         )}
 
-        {successMsg && (
-          <div className="rounded-lg bg-slate-100 border border-[#002b5c]/25 px-4 py-3 text-sm font-medium text-[#002b5c]">
-            {successMsg}
+        {successInfo && (
+          <div className="rounded-lg bg-slate-100 border border-[#002b5c]/25 px-4 py-3 text-sm text-[#002b5c] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span className="font-medium">{successInfo.message}</span>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {onViewBatchRecords && (
+                <button
+                  type="button"
+                  onClick={() => onViewBatchRecords(successInfo.batchId)}
+                  className="px-3 py-1.5 rounded-lg bg-[#002b5c] hover:bg-[#002b5c]/90 text-white text-xs font-semibold cursor-pointer"
+                >
+                  Переглянути записи цього файлу
+                </button>
+              )}
+              <a
+                href={`${window.location.origin}/`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3 py-1.5 rounded-lg bg-white border border-[#002b5c]/30 text-[#002b5c] hover:bg-slate-50 text-xs font-semibold"
+              >
+                Перевірити в публічному реєстрі (/) ↗
+              </a>
+            </div>
           </div>
         )}
 

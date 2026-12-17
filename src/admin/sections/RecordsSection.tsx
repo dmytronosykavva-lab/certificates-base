@@ -30,6 +30,7 @@ interface RecordsSectionProps {
   initialBatchId?: number | '';
   initialDuplicatesOnly?: boolean;
   initialOpenCreate?: boolean;
+  onConsumeOpenCreate?: () => void;
 }
 
 type StatusTab = 'all_active' | 'published' | 'draft' | 'archived' | 'trash';
@@ -39,6 +40,7 @@ export const RecordsSection: FC<RecordsSectionProps> = ({
   initialBatchId = '',
   initialDuplicatesOnly = false,
   initialOpenCreate = false,
+  onConsumeOpenCreate,
 }) => {
   const [searchInput, setSearchInput] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
@@ -79,6 +81,13 @@ export const RecordsSection: FC<RecordsSectionProps> = ({
     onConfirm: () => Promise<void>;
   } | null>(null);
   const [confirmLoading, setConfirmLoading] = useState(false);
+
+  // One-shot consume of Dashboard "Add record manually" trigger so navigating back never re-opens modal
+  useEffect(() => {
+    if (initialOpenCreate && onConsumeOpenCreate) {
+      onConsumeOpenCreate();
+    }
+  }, [initialOpenCreate, onConsumeOpenCreate]);
 
   // Debounce search query
   useEffect(() => {
@@ -642,9 +651,13 @@ export const RecordsSection: FC<RecordsSectionProps> = ({
       <RecordFormModal
         open={formOpen}
         editingRecord={editingRecord}
-        onClose={() => setFormOpen(false)}
+        onClose={() => {
+          setFormOpen(false);
+          onConsumeOpenCreate?.();
+        }}
         onSaved={() => {
           setFormOpen(false);
+          onConsumeOpenCreate?.();
           triggerReload();
         }}
       />

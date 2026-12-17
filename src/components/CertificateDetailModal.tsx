@@ -50,6 +50,9 @@ export const CertificateDetailModal: FC<CertificateDetailModalProps> = memo(
 
     const meta = DOC_TYPE_META[record.documentType] ?? DOC_TYPE_META.certificate;
     const verificationUrl = `${window.location.origin}/?cert=${encodeURIComponent(record.id)}`;
+    const cleanedNotes = record.notes
+      ? record.notes.replace(/^(?:примітк[аи]\s*:\s*)+/i, '').trim()
+      : '';
 
     const handleCopyLink = async () => {
       try {
@@ -218,7 +221,7 @@ export const CertificateDetailModal: FC<CertificateDetailModalProps> = memo(
                 </span>
               </div>
 
-              {record.notes && (
+              {cleanedNotes && (
                 <details className="md:col-span-2 group rounded-lg bg-slate-50 border border-slate-200 text-slate-700 overflow-hidden">
                   <summary className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-600 hover:text-[#002b5c] cursor-pointer select-none flex items-center justify-between list-none">
                     <span>Показати повну примітку з реєстру</span>
@@ -232,7 +235,7 @@ export const CertificateDetailModal: FC<CertificateDetailModalProps> = memo(
                     </svg>
                   </summary>
                   <div className="px-4 pb-4 pt-2 border-t border-slate-200/80 text-sm text-slate-700 leading-relaxed break-words">
-                    {record.notes}
+                    {cleanedNotes}
                   </div>
                 </details>
               )}

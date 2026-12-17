@@ -39,7 +39,6 @@ export const PublicRegistry: FC = () => {
   const [apiHasMore, setApiHasMore] = useState(false);
   const [apiSearching, setApiSearching] = useState(false);
   const [apiLoadingMore, setApiLoadingMore] = useState(false);
-  const initialApiLoadedRef = useRef(false);
 
   // Shared filter state
   const [query, setQuery] = useState('');
@@ -92,26 +91,21 @@ export const PublicRegistry: FC = () => {
     }
   }, []);
 
-  // Probe server API first (3s timeout), load initial 30 records + filters immediately,
-  // or silently fall back to static JSON/Excel on Vercel
+  // Probe server API first (3s timeout) to load ONLY filter metadata (years, departments, periods),
+  // without rendering any document list until user searches or chooses a filter.
   useEffect(() => {
     const controller = new AbortController();
 
     const init = async () => {
       const probe = await fetchPublicCertificates(
-        { page: 1, limit: API_PAGE_LIMIT },
+        { page: 1, limit: 1 },
         controller.signal
       );
       if (controller.signal.aborted) return;
 
       if (probe && probe.meta) {
-        initialApiLoadedRef.current = true;
         setDataSource('api');
         setApiMeta(probe.meta);
-        setApiResults(probe.items.map(certificateToSearchResult));
-        setApiTotal(probe.pagination.total);
-        setApiPage(1);
-        setApiHasMore(probe.pagination.page < probe.pagination.totalPages);
         setLoading(false);
       } else {
         await startStaticFallback();
@@ -139,30 +133,25 @@ export const PublicRegistry: FC = () => {
   }, []);
 
   const hasActiveFilters =
-    query !== '' ||
+    query.trim() !== '' ||
     selectedYear !== '' ||
     selectedDate !== '' ||
     selectedDepartment !== '';
 
   const shouldShowResults =
     dataSource === 'api'
-      ? true
-      : query !== '' || selectedDepartment !== '';
+      ? hasActiveFilters
+      : query.trim() !== '' || selectedDepartment !== '';
 
-  // Execute API search when filters change in API mode
+  // Execute API search only when user enters a query or selects at least one filter
   useEffect(() => {
-    if (dataSource !== 'api') return;
-
-    if (initialApiLoadedRef.current && !hasActiveFilters) {
-      initialApiLoadedRef.current = false;
-      return;
-    }
+    if (dataSource !== 'api' || !shouldShowResults) return;
 
     const controller = new AbortController();
 
     fetchPublicCertificates(
       {
-        q: query || undefined,
+        q: query.trim() || undefined,
         year: selectedYear || undefined,
         department: selectedDepartment || undefined,
         period: selectedDate || undefined,
@@ -190,7 +179,7 @@ export const PublicRegistry: FC = () => {
     return () => controller.abort();
   }, [
     dataSource,
-    hasActiveFilters,
+    shouldShowResults,
     query,
     selectedYear,
     selectedDate,
@@ -230,27 +219,76 @@ export const PublicRegistry: FC = () => {
     selectedDate,
   ]);
 
-  const handleSearch = useCallback((value: string) => {
-    setQuery(value);
-  }, []);
+  const handleSearch = useCallback(
+    (value: string) => {
+      setQuery(value);
+      if (dataSource === 'api') {
+        const nextActive =
+          value.trim() !== '' ||
+          selectedYear !== '' ||
+          selectedDate !== '' ||
+          selectedDepartment !== '';
+        setApiSearching(nextActive);
+      }
+    },
+    [dataSource, selectedYear, selectedDate, selectedDepartment]
+  );
 
-  const handleYearChange = useCallback((value: string) => {
-    setSelectedYear(value);
-  }, []);
+  const handleYearChange = useCallback(
+    (value: string) => {
+      setSelectedYear(value);
+      if (dataSource === 'api') {
+        const nextActive =
+          query.trim() !== '' ||
+          value !== '' ||
+          selectedDate !== '' ||
+          selectedDepartment !== '';
+        setApiSearching(nextActive);
+      }
+    },
+    [dataSource, query, selectedDate, selectedDepartment]
+  );
 
-  const handleDateChange = useCallback((value: string) => {
-    setSelectedDate(value);
-  }, []);
+  const handleDateChange = useCallback(
+    (value: string) => {
+      setSelectedDate(value);
+      if (dataSource === 'api') {
+        const nextActive =
+          query.trim() !== '' ||
+          selectedYear !== '' ||
+          value !== '' ||
+          selectedDepartment !== '';
+        setApiSearching(nextActive);
+      }
+    },
+    [dataSource, query, selectedYear, selectedDepartment]
+  );
 
-  const handleDepartmentChange = useCallback((value: string) => {
-    setSelectedDepartment(value);
-  }, []);
+  const handleDepartmentChange = useCallback(
+    (value: string) => {
+      setSelectedDepartment(value);
+      if (dataSource === 'api') {
+        const nextActive =
+          query.trim() !== '' ||
+          selectedYear !== '' ||
+          selectedDate !== '' ||
+          value !== '';
+        setApiSearching(nextActive);
+      }
+    },
+    [dataSource, query, selectedYear, selectedDate]
+  );
 
   const handleResetFilters = useCallback(() => {
     setQuery('');
     setSelectedYear('');
     setSelectedDate('');
     setSelectedDepartment('');
+    setApiResults(EMPTY_RESULTS);
+    setApiTotal(0);
+    setApiPage(1);
+    setApiHasMore(false);
+    setApiSearching(false);
     setSearchResetKey((k) => k + 1);
   }, []);
 

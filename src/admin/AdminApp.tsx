@@ -46,7 +46,7 @@ export const AdminApp: FC<AdminAppProps> = ({ pathname, onNavigate }) => {
   // Cross-section shortcuts state
   const [recordsBatchFilter, setRecordsBatchFilter] = useState<number | ''>('');
   const [recordsDuplicatesOnly, setRecordsDuplicatesOnly] = useState(false);
-  const [openCreateTrigger, setOpenCreateTrigger] = useState(0);
+  const [pendingOpenCreate, setPendingOpenCreate] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -76,6 +76,7 @@ export const AdminApp: FC<AdminAppProps> = ({ pathname, onNavigate }) => {
 
   const handleSelectSection = useCallback(
     (section: AdminSection) => {
+      setPendingOpenCreate(false);
       if (section !== 'records') {
         setRecordsBatchFilter('');
         setRecordsDuplicatesOnly(false);
@@ -144,10 +145,11 @@ export const AdminApp: FC<AdminAppProps> = ({ pathname, onNavigate }) => {
           onOpenManualCreate={() => {
             setRecordsBatchFilter('');
             setRecordsDuplicatesOnly(false);
-            setOpenCreateTrigger((n) => n + 1);
+            setPendingOpenCreate(true);
             onNavigate(SECTION_PATHS.records);
           }}
           onOpenDuplicatesFilter={() => {
+            setPendingOpenCreate(false);
             setRecordsBatchFilter('');
             setRecordsDuplicatesOnly(true);
             onNavigate(SECTION_PATHS.records);
@@ -157,11 +159,12 @@ export const AdminApp: FC<AdminAppProps> = ({ pathname, onNavigate }) => {
 
       {activeSection === 'records' && (
         <RecordsSection
-          key={`${recordsBatchFilter}|${recordsDuplicatesOnly}|${openCreateTrigger}`}
+          key={`${recordsBatchFilter}|${recordsDuplicatesOnly}`}
           adminRole={admin.role}
           initialBatchId={recordsBatchFilter}
           initialDuplicatesOnly={recordsDuplicatesOnly}
-          initialOpenCreate={openCreateTrigger > 0}
+          initialOpenCreate={pendingOpenCreate}
+          onConsumeOpenCreate={() => setPendingOpenCreate(false)}
         />
       )}
 
@@ -169,6 +172,7 @@ export const AdminApp: FC<AdminAppProps> = ({ pathname, onNavigate }) => {
         <FilesSection
           adminRole={admin.role}
           onViewBatchRecords={(batchId) => {
+            setPendingOpenCreate(false);
             setRecordsDuplicatesOnly(false);
             setRecordsBatchFilter(batchId);
             onNavigate(SECTION_PATHS.records);
