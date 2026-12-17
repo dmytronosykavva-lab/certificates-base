@@ -25,3 +25,16 @@ dist-ssr
 
 # Local documentation / AI context
 PROJECT_CONTEXT.md
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+server/.env
+server/.env.*
+
+# Backend build, database, and uploaded files
+server/dist
+server/data/*.sqlite*
+server/data/*.db*
+server/uploads/

@@ -1,0 +1,15 @@
+node_modules
+dist
+server/dist
+.git
+.env
+.env.*
+!.env.example
+server/.env
+server/.env.*
+server/data
+server/uploads
+data
+PROJECT_CONTEXT.md
+npm-debug.log*
+*.log
