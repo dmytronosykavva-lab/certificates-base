@@ -38,3 +38,9 @@ server/dist
 server/data/*.sqlite*
 server/data/*.db*
 server/uploads/
+
+# PHP / MySQL hosting secrets, deploy bundle, and SQL dumps
+php-api/config.php
+deploy-ftp/
+*.sql
+!php-api/schema.mysql.sql

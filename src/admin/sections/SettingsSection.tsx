@@ -74,6 +74,12 @@ export const SettingsSection: FC<SettingsSectionProps> = ({ adminRole }) => {
     }
   };
 
+  const isMysqlBackend = Boolean(
+    health?.driver &&
+      (health.driver.toLowerCase().includes('mysql') ||
+        health.driver.toLowerCase().includes('pdo'))
+  );
+
   return (
     <div className="space-y-6">
       <div>
@@ -180,7 +186,9 @@ export const SettingsSection: FC<SettingsSectionProps> = ({ adminRole }) => {
                     </span>
                   </div>
                   <div className="flex justify-between py-1 border-b border-slate-100">
-                    <span className="text-slate-500">Драйвер SQLite</span>
+                    <span className="text-slate-500">
+                      {isMysqlBackend ? 'Драйвер БД' : 'Драйвер SQLite'}
+                    </span>
                     <span className="font-mono text-xs font-semibold text-slate-800">
                       {health.driver}
                     </span>
@@ -227,19 +235,35 @@ export const SettingsSection: FC<SettingsSectionProps> = ({ adminRole }) => {
                 </h2>
               </div>
               <div className="p-5 space-y-4">
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  Онлайн-знімок формується без зупинки сервера через нативний механізм{' '}
-                  <code className="bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200 text-xs">
-                    node:sqlite backup()
-                  </code>
-                  . Кожне завантаження фіксується в журналі аудиту.
-                </p>
+                {isMysqlBackend ? (
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Повний дамп бази MariaDB/MySQL формується у форматі{' '}
+                    <code className="bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200 text-xs">
+                      .sql
+                    </code>{' '}
+                    (батчами по 200 рядків для зручного імпорту в phpMyAdmin) або{' '}
+                    <code className="bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200 text-xs">
+                      .json
+                    </code>
+                    . Кожне завантаження фіксується в журналі аудиту.
+                  </p>
+                ) : (
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Онлайн-знімок формується без зупинки сервера через нативний механізм{' '}
+                    <code className="bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200 text-xs">
+                      node:sqlite backup()
+                    </code>
+                    . Кожне завантаження фіксується в журналі аудиту.
+                  </p>
+                )}
                 <div className="flex flex-wrap gap-3">
                   <a
-                    href={getBackupUrl('sqlite')}
+                    href={getBackupUrl(isMysqlBackend ? 'sql' : 'sqlite')}
                     className="px-4 py-2.5 rounded-lg bg-[#002b5c] hover:bg-[#002b5c]/90 text-white text-xs sm:text-sm font-semibold"
                   >
-                    Завантажити SQLite (.sqlite)
+                    {isMysqlBackend
+                      ? 'Завантажити SQL-дамп (.sql)'
+                      : 'Завантажити SQLite (.sqlite)'}
                   </a>
                   <a
                     href={getBackupUrl('json')}

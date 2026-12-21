@@ -14,7 +14,9 @@
     "preview": "vite preview",
     "update-db": "node scripts/build-db.js",
     "admin:seed": "tsx server/scripts/seed-admin.ts",
-    "db:migrate-existing": "tsx server/scripts/migrate-existing.ts"
+    "db:migrate-existing": "tsx server/scripts/migrate-existing.ts",
+    "db:export-mysql": "node scripts/export-mysql.mjs",
+    "build:php-deploy": "node scripts/build-php-deploy.mjs"
   },
   "dependencies": {
     "@tailwindcss/cli": "^4.3.3",

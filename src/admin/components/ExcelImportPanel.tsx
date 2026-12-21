@@ -1,7 +1,13 @@
 import { useRef, useState } from 'react';
 import type { ChangeEvent, DragEvent, FC } from 'react';
 import type { DocumentType } from '../../types';
-import { AdminApiError, commitExcelImport, previewExcelFile } from '../api';
+import {
+  AdminApiError,
+  commitExcelImport,
+  previewExcelFile,
+  previewParsedExcelRows,
+} from '../api';
+import { parseExcelFileInBrowser } from '../lib/clientExcelParser';
 import type { ExcelPreviewResponse, ParsedPreviewRow, PublishStatus } from '../types';
 
 interface ExcelImportPanelProps {
@@ -29,6 +35,7 @@ export const ExcelImportPanel: FC<ExcelImportPanelProps> = ({
   const [previewLoading, setPreviewLoading] = useState(false);
   const [commitLoading, setCommitLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [clientFallbackNotice, setClientFallbackNotice] = useState<string | null>(null);
   const [successInfo, setSuccessInfo] = useState<{
     message: string;
     batchId: number;
@@ -41,6 +48,7 @@ export const ExcelImportPanel: FC<ExcelImportPanelProps> = ({
 
   const handleFileSelected = async (file: File) => {
     setErrorMsg(null);
+    setClientFallbackNotice(null);
     setSuccessInfo(null);
 
     if (!/\.(xlsx|xls)$/i.test(file.name)) {
@@ -48,12 +56,35 @@ export const ExcelImportPanel: FC<ExcelImportPanelProps> = ({
       return;
     }
 
+    const metaOptions = {
+      department: fallbackDepartment.trim() || undefined,
+      year: fallbackYear.trim() || undefined,
+    };
+
     setPreviewLoading(true);
     try {
-      const res = await previewExcelFile(file, {
-        department: fallbackDepartment.trim() || undefined,
-        year: fallbackYear.trim() || undefined,
-      });
+      let res: ExcelPreviewResponse;
+      try {
+        res = await previewExcelFile(file, metaOptions);
+      } catch (serverErr) {
+        const needsClientFallback =
+          serverErr instanceof AdminApiError &&
+          (serverErr.status === 501 ||
+            serverErr.code === 'ZIP_EXTENSION_MISSING' ||
+            serverErr.code === 'XLS_CLIENT_PARSE_REQUIRED');
+        if (!needsClientFallback) {
+          throw serverErr;
+        }
+
+        const parsedLocally = await parseExcelFileInBrowser(file, {
+          fallbackDepartment: metaOptions.department,
+          fallbackYear: metaOptions.year,
+        });
+        res = await previewParsedExcelRows(parsedLocally);
+        setClientFallbackNotice(
+          'Файл оброблено у браузері через SheetJS (на PHP-хостингу недоступний модуль zip або використано формат .xls); перевірку дублікатів виконано на сервері.'
+        );
+      }
 
       setPreviewMeta(res);
       setBatchDept(res.detectedDepartment || fallbackDepartment.trim());
@@ -122,6 +153,7 @@ export const ExcelImportPanel: FC<ExcelImportPanelProps> = ({
     setPreviewMeta(null);
     setEditableItems([]);
     setErrorMsg(null);
+    setClientFallbackNotice(null);
   };
 
   const handleCommit = async () => {
@@ -150,6 +182,7 @@ export const ExcelImportPanel: FC<ExcelImportPanelProps> = ({
       setPreviewMeta(null);
       setEditableItems([]);
       setBatchNotes('');
+      setClientFallbackNotice(null);
       setSuccessInfo({
         batchId: res.batch.id,
         message: `Успішно імпортовано ${res.recordsImported} записів із файлу «${res.batch.original_filename}» (Пакет #${res.batch.id}).`,
@@ -189,6 +222,12 @@ export const ExcelImportPanel: FC<ExcelImportPanelProps> = ({
         {errorMsg && (
           <div className="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
             {errorMsg}
+          </div>
+        )}
+
+        {clientFallbackNotice && (
+          <div className="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-xs sm:text-sm text-amber-800">
+            {clientFallbackNotice}
           </div>
         )}
 

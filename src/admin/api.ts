@@ -17,11 +17,13 @@ import type {
 export class AdminApiError extends Error {
   status: number;
   retryAfterSec?: number;
+  code?: string;
 
-  constructor(status: number, message: string, retryAfterSec?: number) {
+  constructor(status: number, message: string, retryAfterSec?: number, code?: string) {
     super(message);
     this.status = status;
     this.retryAfterSec = retryAfterSec;
+    this.code = code;
   }
 }
 
@@ -111,6 +113,7 @@ async function adminFetch<T>(url: string, options: RequestOptions = {}): Promise
   const data = (await res.json()) as {
     message?: string;
     error?: string;
+    code?: string;
     retryAfterSec?: number;
   } & T;
 
@@ -118,7 +121,8 @@ async function adminFetch<T>(url: string, options: RequestOptions = {}): Promise
     throw new AdminApiError(
       res.status,
       data.message || data.error || `Помилка запиту (${res.status}).`,
-      data.retryAfterSec
+      data.retryAfterSec,
+      data.code || data.error
     );
   }
 
@@ -280,6 +284,16 @@ export function previewExcelFile(
   });
 }
 
+export function previewParsedExcelRows(
+  payload: ExcelPreviewResponse
+): Promise<ExcelPreviewResponse> {
+  return adminFetch<ExcelPreviewResponse>('/api/admin/files/preview', {
+    method: 'POST',
+    body: payload,
+    timeoutMs: UPLOAD_TIMEOUT_MS,
+  });
+}
+
 export function commitExcelImport(payload: {
   originalFilename: string;
   department: string;
@@ -388,6 +402,6 @@ export async function updateAdminUser(
 }
 
 // === Backup ===
-export function getBackupUrl(format: 'sqlite' | 'json'): string {
+export function getBackupUrl(format: 'sqlite' | 'sql' | 'json'): string {
   return `/api/admin/backup?format=${format}`;
 }

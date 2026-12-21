@@ -1,0 +1,49 @@
+# Конфігурація Apache 2.4 (mod_fcgid) для certificates-base.karazin.ua
+# УВАГА: НЕ використовуйте директиви php_value / php_flag під mod_fcgid (викликають HTTP 500).
+# Якщо на хостингу заборонено Options -Indexes (помилка 500) — закоментуйте рядок нижче.
+Options -Indexes
+
+# Базові заголовки безпеки
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Блокування прямого доступу до секретів, дампів БД і прихованих файлів
+<FilesMatch "(^config(\.example)?\.php$|\.(sql|env|sqlite|sqlite3|db|bak|log)$|^\.ht|^\.env)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # КРИТИЧНО: повністю виключаємо /phpmyadmin з усіх правил перенаправлення
+    RewriteCond %{REQUEST_URI} ^/phpmyadmin(/|$) [NC]
+    RewriteRule ^ - [L]
+
+    # Заборона доступу до прихованих файлів/директорій (.git, .env, .htaccess тощо), крім .well-known
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+    # Додатковий захист конфігурації API, SQL-дампів та .env
+    RewriteRule ^api/config(\.example)?\.php$ - [F,L,NC]
+    RewriteRule \.(sql|env)$ - [F,L,NC]
+
+    # Усі запити /api/* спрямовуємо на єдиний PHP-маршрутизатор /api/index.php
+    RewriteCond %{REQUEST_URI} !^/phpmyadmin(/|$) [NC]
+    RewriteRule ^api(?:/(.*))?$ api/index.php [L,QSA]
+
+    # SPA fallback для React (/, /admin, /admin/*)
+    RewriteCond %{REQUEST_URI} !^/phpmyadmin(/|$) [NC]
+    RewriteCond %{REQUEST_URI} !^/api(/|$) [NC]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.html [L]
+</IfModule>
